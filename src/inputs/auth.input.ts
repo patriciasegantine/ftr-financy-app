@@ -1,4 +1,10 @@
-import { IsEmail, IsNotEmpty, Matches, MinLength } from "class-validator";
+import {
+  IsByteLength,
+  IsEmail,
+  IsNotEmpty,
+  IsStrongPassword,
+  Matches,
+} from "class-validator";
 import { Field, InputType } from "type-graphql";
 
 @InputType()
@@ -12,7 +18,21 @@ export class SignUpInput {
   email!: string;
 
   @Field(() => String)
-  @MinLength(8)
+  @IsStrongPassword(
+    {
+      minLength: 8,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1,
+    },
+    {
+      message:
+        "password must have at least 8 characters, including an uppercase letter, a lowercase letter, a number and a symbol",
+    },
+  )
+  // bcrypt ignores everything after 72 bytes. Accented letters take 2 bytes each.
+  @IsByteLength(0, 72, { message: "password is too long" })
   password!: string;
 }
 
