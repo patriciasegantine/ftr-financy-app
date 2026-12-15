@@ -1,0 +1,39 @@
+// Must be the first import: TypeGraphQL's decorators depend on it.
+import "reflect-metadata";
+import { ApolloServer } from "@apollo/server";
+import { expressMiddleware } from "@as-integrations/express5";
+import cors from "cors";
+import express from "express";
+import { buildSchema } from "type-graphql";
+import { createContext, type Context } from "./context.js";
+import { env } from "./env.js";
+import { HealthResolver } from "./resolvers/health.resolver.js";
+
+async function main() {
+  const schema = await buildSchema({
+    resolvers: [HealthResolver],
+    // Runs the class-validator rules declared on the input classes.
+    validate: true,
+  });
+
+  const server = new ApolloServer<Context>({ schema });
+  await server.start();
+
+  const app = express();
+  app.use(
+    "/graphql",
+    cors({ origin: env.CORS_ORIGIN }),
+    express.json(),
+    expressMiddleware(server, { context: createContext }),
+  );
+
+  app.listen(env.PORT, (error) => {
+    if (error) throw error;
+    console.log(`Server ready at http://localhost:${env.PORT}/graphql`);
+  });
+}
+
+main().catch((error) => {
+  console.error("Error starting the server:", error);
+  process.exit(1);
+});
