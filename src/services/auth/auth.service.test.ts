@@ -1,0 +1,54 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { prisma } from "../../lib/prisma.js";
+import { verifyToken } from "../../lib/token/token.js";
+import { AuthService } from "./auth.service.js";
+
+const authService = new AuthService();
+const ana = { name: "Ana", email: "ana@mail.com", password: "Financy@2026" };
+
+beforeEach(async () => {
+  await prisma.user.deleteMany();
+});
+
+describe("signUp", () => {
+  it("saves the hash, never the password", async () => {
+    await authService.signUp(ana);
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: ana.email },
+    });
+    expect(user.passwordHash).toMatch(/^\$2b\$10\$/);
+    expect(JSON.stringify(user)).not.toContain(ana.password);
+  });
+
+  it("rejects an email already in use, ignoring upper and lower case", async () => {
+    await authService.signUp(ana);
+
+    await expect(
+      authService.signUp({ ...ana, email: "ANA@mail.com" }),
+    ).rejects.toThrow("email is already in use");
+  });
+});
+
+describe("login", () => {
+  it("returns a token that identifies the user", async () => {
+    const { user } = await authService.signUp(ana);
+
+    const { token } = await authService.login({
+      email: ana.email,
+      password: ana.password,
+    });
+    expect(verifyToken(token)).toBe(user.id);
+  });
+
+  it("gives the same error for a wrong password and an unknown email", async () => {
+    await authService.signUp(ana);
+
+    await expect(
+      authService.login({ email: ana.email, password: "wrong" }),
+    ).rejects.toThrow("invalid email or password");
+    await expect(
+      authService.login({ email: "unknown@mail.com", password: ana.password }),
+    ).rejects.toThrow("invalid email or password");
+  });
+});
