@@ -7,11 +7,12 @@ import express from "express";
 import { buildSchema } from "type-graphql";
 import { createContext, type Context } from "./context.js";
 import { env } from "./env.js";
+import { AuthResolver } from "./resolvers/auth.resolver.js";
 import { HealthResolver } from "./resolvers/health.resolver.js";
 
 async function main() {
   const schema = await buildSchema({
-    resolvers: [HealthResolver],
+    resolvers: [AuthResolver, HealthResolver],
     // Runs the class-validator rules declared on the input classes.
     validate: true,
   });
