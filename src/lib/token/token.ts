@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { env } from "../env.js";
+import { env } from "../../env.js";
 
 const TOKEN_EXPIRES_IN = "1d";
 
