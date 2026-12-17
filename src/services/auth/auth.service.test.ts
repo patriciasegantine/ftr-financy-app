@@ -52,3 +52,22 @@ describe("login", () => {
     ).rejects.toThrow("invalid email or password");
   });
 });
+
+describe("me", () => {
+  it("returns the logged-in user", async () => {
+    const { user } = await authService.signUp(ana);
+
+    expect(await authService.me(user.id)).toMatchObject({
+      id: user.id,
+      email: ana.email,
+    });
+  });
+
+  it("returns null when nobody is logged in", async () => {
+    expect(await authService.me(null)).toBeNull();
+  });
+
+  it("returns null when the user no longer exists", async () => {
+    expect(await authService.me("deleted-user")).toBeNull();
+  });
+});

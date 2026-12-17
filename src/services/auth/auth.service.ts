@@ -4,6 +4,7 @@ import { hashPassword, verifyPassword } from "../../lib/password/password.js";
 import { prisma } from "../../lib/prisma.js";
 import { createToken } from "../../lib/token/token.js";
 import type { AuthPayloadModel } from "../../models/auth-payload.model.js";
+import type { UserModel } from "../../models/user.model.js";
 
 export class AuthService {
   async signUp(input: SignUpInput): Promise<AuthPayloadModel> {
@@ -41,5 +42,10 @@ export class AuthService {
     }
 
     return { token: createToken(user.id), user };
+  }
+
+  async me(userId: string | null): Promise<UserModel | null> {
+    if (!userId) return null;
+    return prisma.user.findUnique({ where: { id: userId } });
   }
 }
