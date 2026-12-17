@@ -23,6 +23,10 @@ export function Input({
   const inputId = id ?? generatedId
   const messageId = `${inputId}-message`
   const message = error || helper
+  // Keeps any description the caller adds, besides the helper or error.
+  const describedBy =
+    [message && messageId, props['aria-describedby']].filter(Boolean).join(' ') ||
+    undefined
 
   return (
     <div className="group flex w-full flex-col gap-2">
@@ -39,7 +43,7 @@ export function Input({
           id={inputId}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
-          aria-describedby={message ? messageId : undefined}
+          aria-describedby={describedBy}
           className={`peer h-12 w-full rounded-lg bg-white text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? 'pl-10' : 'pl-3'} ${endContent ? 'pr-10' : 'pr-3'}`}
         />
         {icon && (
