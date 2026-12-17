@@ -1,0 +1,59 @@
+import { useId, type ComponentProps, type ReactNode } from 'react'
+
+interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
+  label: string
+  icon?: ReactNode
+  helper?: string
+  error?: string
+}
+
+export function Input({
+  label,
+  icon,
+  helper,
+  error,
+  id,
+  // The icon color depends on :placeholder-shown, which needs a placeholder.
+  placeholder = ' ',
+  ...props
+}: InputProps) {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const messageId = `${inputId}-message`
+  const message = error || helper
+
+  return (
+    <div className="group flex w-full flex-col gap-2">
+      <label
+        htmlFor={inputId}
+        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-focus-within:text-brand-base'}`}
+      >
+        {label}
+      </label>
+
+      <div className="relative">
+        <input
+          {...props}
+          id={inputId}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={message ? messageId : undefined}
+          className={`peer h-12 w-full rounded-lg bg-white pr-3 text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? 'pl-10' : 'pl-3'}`}
+        />
+        {icon && (
+          <span
+            className={`pointer-events-none absolute inset-y-0 left-3 flex items-center peer-disabled:opacity-50 [&_svg]:size-4 ${error ? 'text-danger' : 'text-gray-800 peer-placeholder-shown:text-gray-400 peer-focus:text-brand-base'}`}
+          >
+            {icon}
+          </span>
+        )}
+      </div>
+
+      {message && (
+        <p id={messageId} className="text-xs text-gray-500">
+          {message}
+        </p>
+      )}
+    </div>
+  )
+}
