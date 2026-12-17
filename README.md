@@ -23,12 +23,12 @@ In development.
 
 - [x] GraphQL server, CORS and environment validation
 - [x] Database schema and first migration
+- [x] Sign up and log in with JWT
 - [ ] Create, edit, delete and list categories
 - [ ] Create, edit, delete and list transactions
-- [ ] Sign up and log in with JWT
 - [ ] Restrict each user to their own data
 
-For now, the only query available is `health`, which confirms that the API is running.
+Available now: the `signUp` and `login` mutations, which return a token, and the `me` query, which returns the logged-in user. To identify the user, send the token in the `Authorization: Bearer <token>` header.
 
 ## Tech stack
 
@@ -39,6 +39,8 @@ For now, the only query available is `health`, which confirms that the API is ru
 | GraphQL | Apollo Server 5, TypeGraphQL |
 | ORM | Prisma 7 |
 | Database | SQLite |
+| Authentication | JWT, bcryptjs |
+| Tests | Vitest |
 
 ## Getting started
 
@@ -88,7 +90,7 @@ The response should be `{ "data": { "health": "ok" } }`.
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `JWT_SECRET` | Yes | Secret reserved for signing the authentication tokens |
+| `JWT_SECRET` | Yes | Secret used to sign the authentication tokens |
 | `DATABASE_URL` | Yes | SQLite file, such as `file:./dev.db` |
 | `CORS_ORIGIN` | Yes | Address of the client allowed to call the API |
 | `PORT` | No | API port, `4000` by default |
@@ -103,6 +105,7 @@ The server does not start if a required variable is missing.
 | `npm run build` | Generate the Prisma client and compile to `dist/` |
 | `npm start` | Run the compiled API |
 | `npm run typecheck` | Check the types without compiling |
+| `npm test` | Run the tests on a separate database |
 | `npm run db:migrate` | Apply migrations and generate the Prisma client |
 | `npm run db:generate` | Generate the Prisma client only |
 | `npm run db:studio` | Browse the database in Prisma Studio |
@@ -115,11 +118,16 @@ prisma/
 └── migrations/      # Database history
 src/
 ├── index.ts         # Express, CORS and Apollo setup
-├── context.ts       # Data available to every resolver in a request
 ├── env.ts           # Environment variable checks
-├── lib/             # Shared Prisma client
-└── resolvers/       # GraphQL queries and mutations
+├── context/         # Identifies the user of each request from the token
+├── inputs/          # Data the API accepts, with validation rules
+├── models/          # Data the API returns
+├── resolvers/       # GraphQL queries and mutations
+├── services/        # Business rules
+└── lib/             # Prisma client, password hashing and tokens
 ```
+
+Each test sits next to the file it covers.
 
 ## Data model
 
