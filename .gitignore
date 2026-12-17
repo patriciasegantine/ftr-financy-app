@@ -13,3 +13,4 @@ src/generated/
 # Local working notes
 CLAUDE.md
 financy-spec.md
+.claude/
