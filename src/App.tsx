@@ -1,11 +1,7 @@
-import logo from './assets/logo.svg'
+import { LoginPage } from './pages/login/login-page'
 
 function App() {
-  return (
-    <main>
-      <img src={logo} alt="Financy" />
-    </main>
-  )
+  return <LoginPage />
 }
 
 export default App
