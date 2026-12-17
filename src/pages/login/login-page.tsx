@@ -1,11 +1,30 @@
-import { Check, Mail, UserRoundPlus } from 'lucide-react'
-import logo from '../../assets/logo.svg'
-import { Button } from '../../components/button/button'
-import { ButtonLink } from '../../components/button-link/button-link'
-import { Input } from '../../components/input/input'
-import { PasswordInput } from '../../components/password-input/password-input'
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Mail, UserRoundPlus } from "lucide-react";
+import { useForm } from "react-hook-form";
+import logo from "../../assets/logo.svg";
+import { Button } from "../../components/button/button";
+import { ButtonLink } from "../../components/button-link/button-link";
+import { Input } from "../../components/input/input";
+import { PasswordInput } from "../../components/password-input/password-input";
+import { loginSchema, type LoginFormValues } from "./login-schema";
 
 export function LoginPage() {
+  const {
+    register,
+    handleSubmit,
+    clearErrors,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "", rememberMe: false },
+    // An error disappears as soon as the user types, and only comes back on submit.
+    reValidateMode: "onSubmit",
+  });
+
+  function onSubmit() {
+    // The API call.
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-gray-100 px-4 py-12">
       <img src={logo} alt="Financy" />
@@ -21,6 +40,8 @@ export function LoginPage() {
         <div className="flex flex-col gap-6">
           <form
             aria-labelledby="login-title"
+            noValidate
+            onSubmit={handleSubmit(onSubmit)}
             className="flex flex-col gap-6"
           >
             <div className="flex flex-col gap-4">
@@ -30,11 +51,17 @@ export function LoginPage() {
                 autoComplete="email"
                 placeholder="mail@example.com"
                 icon={<Mail />}
+                error={errors.email?.message}
+                {...register("email", { onChange: () => clearErrors("email") })}
               />
               <PasswordInput
                 label="Password"
                 autoComplete="current-password"
                 placeholder="Enter your password"
+                error={errors.password?.message}
+                {...register("password", {
+                  onChange: () => clearErrors("password"),
+                })}
               />
 
               <div className="flex items-center justify-between text-sm">
@@ -42,6 +69,7 @@ export function LoginPage() {
                   <span className="relative flex">
                     <input
                       type="checkbox"
+                      {...register("rememberMe")}
                       className="peer size-4 cursor-pointer appearance-none rounded border border-gray-300 bg-white checked:border-brand-base checked:bg-brand-base"
                     />
                     <Check className="pointer-events-none absolute inset-0.5 hidden size-3 text-white peer-checked:block" />
@@ -60,7 +88,7 @@ export function LoginPage() {
               </div>
             </div>
 
-            <Button>Log in</Button>
+            <Button type="submit">Log in</Button>
           </form>
 
           <div className="flex items-center gap-3 text-sm text-gray-500">
@@ -81,5 +109,5 @@ export function LoginPage() {
         </div>
       </div>
     </main>
-  )
+  );
 }
