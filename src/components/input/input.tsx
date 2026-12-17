@@ -1,8 +1,9 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
-interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
+export interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
   label: string
   icon?: ReactNode
+  endContent?: ReactNode
   helper?: string
   error?: string
 }
@@ -10,6 +11,7 @@ interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
 export function Input({
   label,
   icon,
+  endContent,
   helper,
   error,
   id,
@@ -26,7 +28,7 @@ export function Input({
     <div className="group flex w-full flex-col gap-2">
       <label
         htmlFor={inputId}
-        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-focus-within:text-brand-base'}`}
+        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-has-[input:focus]:text-brand-base'}`}
       >
         {label}
       </label>
@@ -38,7 +40,7 @@ export function Input({
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
-          className={`peer h-12 w-full rounded-lg bg-white pr-3 text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? 'pl-10' : 'pl-3'}`}
+          className={`peer h-12 w-full rounded-lg bg-white text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? 'pl-10' : 'pl-3'} ${endContent ? 'pr-10' : 'pr-3'}`}
         />
         {icon && (
           <span
@@ -46,6 +48,11 @@ export function Input({
           >
             {icon}
           </span>
+        )}
+        {endContent && (
+          <div className="absolute inset-y-0 right-2 flex items-center">
+            {endContent}
+          </div>
         )}
       </div>
 
