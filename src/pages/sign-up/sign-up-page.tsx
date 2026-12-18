@@ -1,12 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LogIn, Mail, UserRound } from "lucide-react";
+import { useMutation } from "@apollo/client/react";
 import { useForm, useWatch } from "react-hook-form";
 import { AuthLayout } from "../../components/auth-layout/auth-layout";
 import { Button } from "../../components/button/button";
+import { FormError } from "../../components/form-error/form-error";
 import { ButtonLink } from "../../components/button-link/button-link";
 import { Input } from "../../components/input/input";
 import { PasswordInput } from "../../components/password-input/password-input";
+import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
+import { useSession } from "../../lib/session";
 import { PasswordRules } from "./password-rules";
+import { SIGN_UP } from "./sign-up-mutation";
 import { signUpSchema, type SignUpFormValues } from "./sign-up-schema";
 
 export function SignUpPage() {
@@ -14,8 +19,9 @@ export function SignUpPage() {
     register,
     handleSubmit,
     clearErrors,
+    setError,
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", email: "", password: "" },
@@ -24,8 +30,23 @@ export function SignUpPage() {
 
   const password = useWatch({ control, name: "password" });
 
-  function onSubmit() {
-    // The API call comes in the next step.
+  const [signUp] = useMutation(SIGN_UP);
+  const session = useSession();
+
+  async function onSubmit({ name, email, password }: SignUpFormValues) {
+    try {
+      const { data } = await signUp({
+        variables: { input: { name, email, password } },
+      });
+      // There is no "Remember me" here, so the session ends with the tab.
+      if (data) await session.start(data.signUp.token, false);
+    } catch (error) {
+      setError("root.server", {
+        message: isApiError(error, "BAD_USER_INPUT", "email is already in use")
+          ? "An account with this email already exists."
+          : GENERIC_ERROR,
+      });
+    }
   }
 
   return (
@@ -82,7 +103,12 @@ export function SignUpPage() {
           </div>
         </div>
 
-        <Button type="submit">Sign up</Button>
+        <div className="flex flex-col gap-4">
+          <FormError message={errors.root?.server?.message} />
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Signing up…" : "Sign up"}
+          </Button>
+        </div>
       </form>
     </AuthLayout>
   );
