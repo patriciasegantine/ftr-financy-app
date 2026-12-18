@@ -12,12 +12,15 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@apollo/client": "^4.3.11",
     "@hookform/resolvers": "^7.0.22",
+    "graphql": "^16.15.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-router": "^8.5.5",
+    "rxjs": "^7.8.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
