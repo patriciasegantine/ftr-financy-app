@@ -1,11 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Mail, UserRoundPlus } from "lucide-react";
+import { useMutation } from "@apollo/client/react";
 import { useForm } from "react-hook-form";
 import logo from "../../assets/logo.svg";
 import { Button } from "../../components/button/button";
+import { FormError } from "../../components/form-error/form-error";
 import { ButtonLink } from "../../components/button-link/button-link";
 import { Input } from "../../components/input/input";
 import { PasswordInput } from "../../components/password-input/password-input";
+import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
+import { useSession } from "../../lib/session";
+import { LOGIN } from "./login-mutation";
 import { loginSchema, type LoginFormValues } from "./login-schema";
 
 export function LoginPage() {
@@ -13,7 +18,8 @@ export function LoginPage() {
     register,
     handleSubmit,
     clearErrors,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "", rememberMe: false },
@@ -21,8 +27,21 @@ export function LoginPage() {
     reValidateMode: "onSubmit",
   });
 
-  function onSubmit() {
-    // The API call.
+  const [login] = useMutation(LOGIN);
+  const session = useSession();
+
+  async function onSubmit({ email, password, rememberMe }: LoginFormValues) {
+    try {
+      const { data } = await login({ variables: { input: { email, password } } });
+      if (data) await session.start(data.login.token, rememberMe);
+    } catch (error) {
+      setError("root.server", {
+        // Does not say which field is wrong, so nobody can check who has an account.
+        message: isApiError(error, "UNAUTHENTICATED")
+          ? "Invalid email or password"
+          : GENERIC_ERROR,
+      });
+    }
   }
 
   return (
@@ -88,7 +107,12 @@ export function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit">Log in</Button>
+            <div className="flex flex-col gap-4">
+              <FormError message={errors.root?.server?.message} />
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Logging in…" : "Log in"}
+              </Button>
+            </div>
           </form>
 
           <div className="flex items-center gap-3 text-sm text-gray-500">
