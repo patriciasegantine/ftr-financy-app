@@ -26,6 +26,8 @@ model User {
 model Category {
   id           String        @id @default(uuid())
   title        String
+  /// The title trimmed and in lower case, used only to find repeated titles.
+  titleKey     String
   description  String?
   icon         String
   color        String
@@ -36,7 +38,7 @@ model Category {
   transactions Transaction[]
 
   // Two users can use the same title; one user cannot repeat it.
-  @@unique([userId, title])
+  @@unique([userId, titleKey])
 }
 
 model Transaction {
