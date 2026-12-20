@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { CategoryColor, CategoryIcon } from "../../generated/prisma/enums.js";
 import { prisma } from "../prisma.js";
 import { isPrismaError, PrismaErrorCode } from "./prisma-errors.js";
 
@@ -16,8 +17,8 @@ beforeEach(async () => {
 const food = {
   title: "Food",
   titleKey: "food",
-  icon: "utensils",
-  color: "blue",
+  icon: CategoryIcon.UTENSILS,
+  color: CategoryColor.BLUE,
 };
 
 async function errorOf(action: () => Promise<unknown>): Promise<unknown> {

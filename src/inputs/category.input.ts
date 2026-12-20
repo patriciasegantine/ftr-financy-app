@@ -1,5 +1,6 @@
 import { IsOptional, IsString, Matches } from "class-validator";
 import { Field, InputType } from "type-graphql";
+import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 
 // At least one character that is not a space.
 const NOT_BLANK = /\S/;
@@ -16,11 +17,9 @@ export class CategoryInput {
   @IsString()
   description?: string | null;
 
-  @Field(() => String)
-  @Matches(NOT_BLANK, { message: "icon must not be blank" })
-  icon!: string;
+  @Field(() => CategoryIcon)
+  icon!: CategoryIcon;
 
-  @Field(() => String)
-  @Matches(NOT_BLANK, { message: "color must not be blank" })
-  color!: string;
+  @Field(() => CategoryColor)
+  color!: CategoryColor;
 }
