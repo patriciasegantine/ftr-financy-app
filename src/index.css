@@ -52,3 +52,10 @@
   --color-green-base: #16a34a;
   --color-green-light: #e0fae9;
 }
+
+@layer base {
+  /* The open mobile menu fills the screen, so the page behind must not scroll. */
+  body:has(#mobile-menu[data-open="true"]) {
+    @apply max-md:overflow-hidden;
+  }
+}
