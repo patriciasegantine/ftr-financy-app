@@ -2,7 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import logo from '../../assets/logo.svg'
-import { getInitials } from '../../lib/initials'
+import { Avatar } from '../avatar/avatar'
 import { Container } from '../container/container'
 
 const links = [
@@ -48,12 +48,8 @@ export function AppHeader({ userName }: AppHeaderProps) {
         </nav>
 
         <div className="flex items-center gap-3 justify-self-end">
-          <Link
-            to="/profile"
-            aria-label="Profile"
-            className="flex size-9 items-center justify-center rounded-full bg-gray-300 text-sm font-medium text-gray-800"
-          >
-            {getInitials(userName)}
+          <Link to="/profile" aria-label="Profile" className="rounded-full">
+            <Avatar name={userName} />
           </Link>
 
           <button
