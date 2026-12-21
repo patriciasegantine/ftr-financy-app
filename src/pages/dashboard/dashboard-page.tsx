@@ -1,4 +1,5 @@
 import { CircleArrowDown, CircleArrowUp, Wallet } from "lucide-react";
+import { CategoriesSummary } from "./categories-summary";
 import { dashboardMock } from "./dashboard-mock";
 import { RecentTransactions } from "./recent-transactions";
 import { SummaryCard } from "./summary-card";
@@ -9,6 +10,7 @@ export function DashboardPage() {
     monthIncomeInCents,
     monthExpensesInCents,
     recentTransactions,
+    categories,
   } = dashboardMock;
 
   return (
@@ -38,6 +40,7 @@ export function DashboardPage() {
           transactions={recentTransactions}
           className="lg:col-span-2"
         />
+        <CategoriesSummary categories={categories} />
       </div>
     </>
   );
