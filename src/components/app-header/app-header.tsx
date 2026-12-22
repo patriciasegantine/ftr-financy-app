@@ -1,6 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import logo from "../../assets/logo.svg";
 import { Avatar } from "../avatar/avatar";
 import { Container } from "../container/container";
@@ -11,6 +11,11 @@ const links = [
   { to: "/categories", label: "Categories" },
 ];
 
+const pageNames: Record<string, string> = {
+  ...Object.fromEntries(links.map(({ to, label }) => [to, label])),
+  "/profile": "Profile",
+};
+
 const MOBILE_MENU_ID = "mobile-menu";
 
 interface AppHeaderProps {
@@ -20,14 +25,24 @@ interface AppHeaderProps {
 export function AppHeader({ userName }: AppHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const closeMenu = () => setIsMenuOpen(false);
+  const pageName = pageNames[useLocation().pathname];
 
   return (
-    <header className="sticky top-0 z-10 md:static">
-      <div className="border-b border-gray-200 bg-white">
-        <Container className="flex items-center justify-between py-4 md:grid md:grid-cols-[1fr_auto_1fr]">
-          <Link to="/" onClick={closeMenu} className="justify-self-start">
-            <img src={logo} alt="Financy" />
-          </Link>
+    <header className="sticky top-0 z-10">
+      <div className="h-header border-b border-gray-200 bg-white">
+        <Container className="flex h-full items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
+          <div className="flex min-w-0 items-center gap-2 justify-self-start sm:gap-3">
+            <Link to="/" onClick={closeMenu} className="shrink-0">
+              <img src={logo} alt="Financy" className="h-6 w-auto sm:h-8" />
+            </Link>
+
+            {/* On phones the links are hidden in the menu, so this shows where you are. */}
+            {pageName && (
+              <p className="truncate border-l border-gray-300 pl-2 text-sm sm:pl-3 font-semibold text-brand-base md:hidden">
+                {pageName}
+              </p>
+            )}
+          </div>
 
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-5">
@@ -47,7 +62,7 @@ export function AppHeader({ userName }: AppHeaderProps) {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-3 justify-self-end">
+          <div className="flex shrink-0 items-center gap-2 justify-self-end sm:gap-3">
             <Link
               to="/profile"
               aria-label="Profile"
