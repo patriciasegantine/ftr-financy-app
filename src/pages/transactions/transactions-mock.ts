@@ -84,3 +84,6 @@ export const transactionsMock: Transaction[] = [
     category: { title: "Utilities", icon: "TOOL_CASE", color: "YELLOW" },
   },
 ];
+
+// The list above is page 1 of 3.
+export const paginationMock = { page: 1, pageSize: 10, total: 27 };

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CircleArrowDown, CircleArrowUp, SquarePen, Trash } from "lucide-react";
 import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { IconButton } from "../../components/icon-button/icon-button";
@@ -9,6 +10,7 @@ import type { Transaction } from "./transaction.types";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
+  footer?: ReactNode;
 }
 
 /*
@@ -16,7 +18,10 @@ interface TransactionsTableProps {
   where six columns do not fit. The hidden one uses display: none, so screen
   readers do not read the transactions twice.
 */
-export function TransactionsTable({ transactions }: TransactionsTableProps) {
+export function TransactionsTable({
+  transactions,
+  footer,
+}: TransactionsTableProps) {
   return (
     <section className="rounded-xl border border-gray-200 bg-white">
       <h2 className="sr-only">Transactions</h2>
@@ -44,6 +49,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
           <ListItem key={transaction.id} transaction={transaction} />
         ))}
       </ul>
+
+      {footer}
     </section>
   );
 }
