@@ -1,4 +1,4 @@
-import { getInitials } from "../../lib/initials";
+import { getInitials } from "../../lib/initials/initials";
 
 const sizes = {
   sm: "size-9 text-sm",

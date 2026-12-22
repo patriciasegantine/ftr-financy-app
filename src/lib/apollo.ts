@@ -5,7 +5,7 @@ import {
   InMemoryCache,
 } from "@apollo/client";
 import { SetContextLink } from "@apollo/client/link/context";
-import { getToken } from "./auth-token";
+import { getToken } from "../auth/auth-token";
 
 const authLink = new SetContextLink(({ headers }) => {
   const token = getToken();
