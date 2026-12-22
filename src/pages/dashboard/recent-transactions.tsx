@@ -3,11 +3,11 @@ import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { Tag } from "../../components/tag/tag";
 import { formatDate } from "../../lib/format/date";
 import { formatMoney } from "../../lib/format/money";
-import type { RecentTransaction } from "./dashboard.types";
+import type { Transaction } from "../transactions/transaction.types";
 import { DashboardPanel } from "./dashboard-panel";
 
 interface RecentTransactionsProps {
-  transactions: RecentTransaction[];
+  transactions: Transaction[];
   className?: string;
 }
 
@@ -41,7 +41,7 @@ export function RecentTransactions({
   );
 }
 
-function TransactionRow({ transaction }: { transaction: RecentTransaction }) {
+function TransactionRow({ transaction }: { transaction: Transaction }) {
   const { description, date, type, amountInCents, category } = transaction;
   const isIncome = type === "INCOME";
 
