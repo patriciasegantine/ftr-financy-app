@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import type { User } from '../../lib/current-user'
+import type { User } from '../../auth/current-user'
 import { AppHeader } from '../app-header/app-header'
 import { Container } from '../container/container'
 

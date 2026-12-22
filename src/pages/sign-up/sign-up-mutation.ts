@@ -1,5 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import type { AuthPayload } from "../../lib/session";
+import type { AuthPayload } from "../../auth/session";
 
 interface SignUpVariables {
   input: { name: string; email: string; password: string };

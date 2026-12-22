@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "./components/app-layout/app-layout";
-import { useCurrentUser } from "./lib/current-user";
+import { useCurrentUser } from "./auth/current-user";
 import { CategoriesPage } from "./pages/categories/categories-page";
 import { DashboardPage } from "./pages/dashboard/dashboard-page";
 import { LoginPage } from "./pages/login/login-page";

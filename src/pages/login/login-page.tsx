@@ -9,7 +9,7 @@ import { ButtonLink } from "../../components/button-link/button-link";
 import { Input } from "../../components/input/input";
 import { PasswordInput } from "../../components/password-input/password-input";
 import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
-import { useSession } from "../../lib/session";
+import { useSession } from "../../auth/session";
 import { LOGIN } from "./login-mutation";
 import { loginSchema, type LoginFormValues } from "./login-schema";
 

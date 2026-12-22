@@ -2,8 +2,8 @@ import { LogOut, Mail, UserRound } from "lucide-react";
 import { Avatar } from "../../components/avatar/avatar";
 import { Button } from "../../components/button/button";
 import { Input } from "../../components/input/input";
-import type { User } from "../../lib/current-user";
-import { useSession } from "../../lib/session";
+import type { User } from "../../auth/current-user";
+import { useSession } from "../../auth/session";
 
 interface ProfilePageProps {
   user: User;
