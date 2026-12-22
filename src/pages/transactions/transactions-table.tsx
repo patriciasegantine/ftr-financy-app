@@ -86,16 +86,18 @@ function ListItem({ transaction }: RowProps) {
   const { description, date, type, amountInCents, category } = transaction;
 
   return (
-    <li className="flex gap-3 border-b border-gray-200 px-4 py-4 last:border-b-0 sm:gap-4 sm:px-6">
+    <li className="flex gap-3 border-b border-gray-200 px-4 py-3 last:border-b-0 sm:gap-4 sm:px-6 sm:py-4">
       <CategoryIcon icon={category.icon} color={category.color} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-medium wrap-anywhere text-gray-800">
+            <p className="text-sm font-medium wrap-anywhere text-gray-800 sm:text-base">
               {description}
             </p>
-            <p className="text-sm text-gray-600">{formatDate(date)}</p>
+            <p className="text-xs text-gray-600 sm:text-sm">
+              {formatDate(date)}
+            </p>
           </div>
           {/* The arrow takes the place of the type column, which does not fit. */}
           <p className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-gray-800">

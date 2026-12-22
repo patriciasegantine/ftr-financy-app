@@ -2,6 +2,8 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
   label: string
+  /** For a label that is hidden on some screens, like "max-sm:sr-only". */
+  labelClassName?: string
   icon?: ReactNode
   endContent?: ReactNode
   helper?: string
@@ -10,6 +12,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
 
 export function Input({
   label,
+  labelClassName = '',
   icon,
   endContent,
   helper,
@@ -32,7 +35,7 @@ export function Input({
     <div className="group flex w-full flex-col gap-2">
       <label
         htmlFor={inputId}
-        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-has-[input:focus]:text-brand-base'}`}
+        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-has-[input:focus]:text-brand-base'} ${labelClassName}`}
       >
         {label}
       </label>
