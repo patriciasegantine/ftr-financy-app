@@ -1,4 +1,19 @@
-// Placeholder, so the routes can be tried out before the page is built.
+import { Plus } from "lucide-react";
+import { Button } from "../../components/button/button";
+import { PageHeader } from "../../components/page-header/page-header";
+
 export function TransactionsPage() {
-  return <h1 className="text-xl font-bold text-gray-800">Transactions</h1>;
+  return (
+    <PageHeader
+      title="Transactions"
+      description="Manage all your financial transactions"
+      action={
+        // Disabled until the transaction form is built.
+        <Button disabled>
+          <Plus />
+          New transaction
+        </Button>
+      }
+    />
+  );
 }
