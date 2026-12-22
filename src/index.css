@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  /* App header height, shared by the header and what sticks below it. */
+  --spacing-header: 4.3125rem;
+
   /* Removes Tailwind's default palette, so only the project colors exist. */
   --color-*: initial;
 

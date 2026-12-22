@@ -13,7 +13,7 @@ export function AppLayout({ user }: AppLayoutProps) {
     <div className="min-h-screen bg-gray-100">
       <AppHeader userName={user.name} />
       <main>
-        <Container className="py-12">
+        <Container className="py-6 md:py-12">
           <Outlet />
         </Container>
       </main>
