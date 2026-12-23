@@ -25,3 +25,12 @@ export type CategoryIconName =
   | 'BAGGAGE_CLAIM'
   | 'MAILBOX'
   | 'RECEIPT_TEXT'
+
+export interface Category {
+  id: string
+  title: string
+  description: string
+  icon: CategoryIconName
+  color: CategoryColor
+  transactionCount: number
+}

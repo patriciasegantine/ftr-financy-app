@@ -1,4 +1,70 @@
-// Placeholder, so the routes can be tried out before the page is built.
+import { ArrowUpDown, Plus, Tag } from "lucide-react";
+import { CategoryIcon } from "../../components/category-icon/category-icon";
+import { PageHeader } from "../../components/page-header/page-header";
+import { categoriesMock } from "./categories-mock";
+import { CategoryCard } from "./category-card";
+import { CategoryStatCard } from "./category-stat-card";
+import type { Category } from "./category.types";
+
 export function CategoriesPage() {
-  return <h1 className="text-xl font-bold text-gray-800">Categories</h1>;
+  // Disabled until the category form is built.
+  const newCategory = { label: "New category", icon: <Plus />, disabled: true };
+
+  const categories = categoriesMock;
+  const transactionCount = categories.reduce(
+    (total, category) => total + category.transactionCount,
+    0,
+  );
+  const mostUsed = categories.reduce<Category | undefined>(
+    (top, category) =>
+      !top || category.transactionCount > top.transactionCount ? category : top,
+    undefined,
+  );
+
+  return (
+    <>
+      <PageHeader
+        title="Categories"
+        description="Organize your transactions by categories"
+        action={newCategory}
+      />
+
+      <div className="grid gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+        <CategoryStatCard
+          icon={<Tag className="text-gray-700" />}
+          label="Total categories"
+          value={categories.length}
+        />
+        <CategoryStatCard
+          icon={<ArrowUpDown className="text-purple-base" />}
+          label="Total transactions"
+          value={transactionCount}
+        />
+        {mostUsed && (
+          <CategoryStatCard
+            icon={
+              <CategoryIcon
+                icon={mostUsed.icon}
+                color={mostUsed.color}
+                variant="plain"
+              />
+            }
+            label="Most used category"
+            value={mostUsed.title}
+          />
+        )}
+      </div>
+
+      <section className="mt-4 max-lg:mb-12 lg:mt-6">
+        <h2 className="sr-only">All categories</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((category) => (
+            <li key={category.id}>
+              <CategoryCard category={category} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
 }
