@@ -1,15 +1,58 @@
-import { Plus } from "lucide-react";
+import { ArrowUpDown, Plus, Tag } from "lucide-react";
+import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { PageHeader } from "../../components/page-header/page-header";
+import { categoriesMock } from "./categories-mock";
+import { CategoryStatCard } from "./category-stat-card";
+import type { Category } from "./category.types";
 
 export function CategoriesPage() {
   // Disabled until the category form is built.
   const newCategory = { label: "New category", icon: <Plus />, disabled: true };
 
+  const categories = categoriesMock;
+  const transactionCount = categories.reduce(
+    (total, category) => total + category.transactionCount,
+    0,
+  );
+  const mostUsed = categories.reduce<Category | undefined>(
+    (top, category) =>
+      !top || category.transactionCount > top.transactionCount ? category : top,
+    undefined,
+  );
+
   return (
-    <PageHeader
-      title="Categories"
-      description="Organize your transactions by categories"
-      action={newCategory}
-    />
+    <>
+      <PageHeader
+        title="Categories"
+        description="Organize your transactions by categories"
+        action={newCategory}
+      />
+
+      <div className="grid gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+        <CategoryStatCard
+          icon={<Tag className="text-gray-700" />}
+          label="Total categories"
+          value={categories.length}
+        />
+        <CategoryStatCard
+          icon={<ArrowUpDown className="text-purple-base" />}
+          label="Total transactions"
+          value={transactionCount}
+        />
+        {mostUsed && (
+          <CategoryStatCard
+            icon={
+              <CategoryIcon
+                icon={mostUsed.icon}
+                color={mostUsed.color}
+                variant="plain"
+              />
+            }
+            label="Most used category"
+            value={mostUsed.title}
+          />
+        )}
+      </div>
+    </>
   );
 }
