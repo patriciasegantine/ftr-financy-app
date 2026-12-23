@@ -2,6 +2,7 @@ import { ArrowUpDown, Plus, Tag } from "lucide-react";
 import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { PageHeader } from "../../components/page-header/page-header";
 import { categoriesMock } from "./categories-mock";
+import { CategoryCard } from "./category-card";
 import { CategoryStatCard } from "./category-stat-card";
 import type { Category } from "./category.types";
 
@@ -53,6 +54,17 @@ export function CategoriesPage() {
           />
         )}
       </div>
+
+      <section className="mt-4 max-lg:mb-12 lg:mt-6">
+        <h2 className="sr-only">All categories</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((category) => (
+            <li key={category.id}>
+              <CategoryCard category={category} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
