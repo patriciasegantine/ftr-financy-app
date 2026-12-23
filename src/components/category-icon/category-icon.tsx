@@ -41,29 +41,40 @@ const icons: Record<CategoryIconName, LucideIcon> = {
   RECEIPT_TEXT: ReceiptText,
 };
 
-const colors: Record<CategoryColor, string> = {
-  GREEN: "bg-green-light text-green-base",
-  BLUE: "bg-blue-light text-blue-base",
-  PURPLE: "bg-purple-light text-purple-base",
-  PINK: "bg-pink-light text-pink-base",
-  RED: "bg-red-light text-red-base",
-  ORANGE: "bg-orange-light text-orange-base",
-  YELLOW: "bg-yellow-light text-yellow-base",
+const colors: Record<CategoryColor, { background: string; text: string }> = {
+  GREEN: { background: "bg-green-light", text: "text-green-base" },
+  BLUE: { background: "bg-blue-light", text: "text-blue-base" },
+  PURPLE: { background: "bg-purple-light", text: "text-purple-base" },
+  PINK: { background: "bg-pink-light", text: "text-pink-base" },
+  RED: { background: "bg-red-light", text: "text-red-base" },
+  ORANGE: { background: "bg-orange-light", text: "text-orange-base" },
+  YELLOW: { background: "bg-yellow-light", text: "text-yellow-base" },
 };
 
 interface CategoryIconProps {
   icon: CategoryIconName;
   color: CategoryColor;
+  /** "plain" draws only the icon, sized by the parent. */
+  variant?: "tile" | "plain";
 }
 
 /** Decorative: always shown beside the text that names the item. */
-export function CategoryIcon({ icon, color }: CategoryIconProps) {
+export function CategoryIcon({
+  icon,
+  color,
+  variant = "tile",
+}: CategoryIconProps) {
   const Icon = icons[icon];
+  const { background, text } = colors[color];
+
+  if (variant === "plain") {
+    return <Icon aria-hidden className={text} />;
+  }
 
   return (
     <span
       aria-hidden
-      className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${colors[color]}`}
+      className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${background} ${text}`}
     >
       <Icon className="size-4" />
     </span>

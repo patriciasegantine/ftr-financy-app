@@ -15,3 +15,7 @@ export const Default: Story = {};
 export const AnotherCategory: Story = {
   args: { icon: "PIGGY_BANK", color: "GREEN" },
 };
+
+export const Plain: Story = {
+  args: { variant: "plain" },
+};
