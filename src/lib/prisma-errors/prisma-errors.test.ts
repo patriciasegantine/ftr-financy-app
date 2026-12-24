@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CategoryColor, CategoryIcon } from "../../generated/prisma/enums.js";
 import { prisma } from "../prisma.js";
+import { resetDatabase } from "../../test/reset-database.js";
 import { isPrismaError, PrismaErrorCode } from "./prisma-errors.js";
 
 // Runs against the real test database: the codes come from the SQLite driver adapter.
 let userId: string;
 
 beforeEach(async () => {
-  await prisma.user.deleteMany();
+  await resetDatabase();
   const user = await prisma.user.create({
     data: { name: "Ana", email: "ana@mail.com", passwordHash: "hash" },
   });
