@@ -4,6 +4,8 @@ import { Prisma } from "../../generated/prisma/client.js";
 export const PrismaErrorCode = {
   /** A unique constraint rejected the write. */
   UniqueConstraintFailed: "P2002",
+  /** A foreign key constraint rejected the write, e.g. deleting a record still in use. */
+  ForeignKeyConstraintFailed: "P2003",
   /** The record to update or delete was not found. */
   RecordNotFound: "P2025",
 } as const;

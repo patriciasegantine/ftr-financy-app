@@ -211,3 +211,46 @@ describe("update", () => {
     ).resolves.toMatchObject({ title: "Market" });
   });
 });
+
+describe("delete", () => {
+  it("deletes the user's category", async () => {
+    const foodId = await createCategory(anaId, "Food");
+
+    await categoryService.delete(anaId, foodId);
+
+    expect(
+      await prisma.category.findUnique({ where: { id: foodId } }),
+    ).toBeNull();
+  });
+
+  it("does not delete another user's category", async () => {
+    const travelId = await createCategory(beaId, "Travel");
+
+    await expect(categoryService.delete(anaId, travelId)).rejects.toMatchObject(
+      {
+        extensions: { code: "NOT_FOUND" },
+      },
+    );
+    expect(
+      await prisma.category.findUnique({ where: { id: travelId } }),
+    ).not.toBeNull();
+  });
+
+  it("rejects an id that does not exist", async () => {
+    await expect(
+      categoryService.delete(anaId, "missing-id"),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+  });
+
+  it("keeps a category that still has transactions", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    await createTransaction(anaId, foodId);
+
+    await expect(categoryService.delete(anaId, foodId)).rejects.toMatchObject({
+      extensions: { code: "CATEGORY_IN_USE" },
+    });
+    expect(
+      await prisma.category.findUnique({ where: { id: foodId } }),
+    ).not.toBeNull();
+  });
+});

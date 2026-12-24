@@ -39,4 +39,13 @@ export class CategoryResolver {
   ): Promise<CategoryModel> {
     return this.categoryService.update(userId!, id, input);
   }
+
+  @Mutation(() => Boolean)
+  async deleteCategory(
+    @Arg("id", () => ID) id: string,
+    @Ctx() { userId }: Context,
+  ): Promise<boolean> {
+    await this.categoryService.delete(userId!, id);
+    return true;
+  }
 }

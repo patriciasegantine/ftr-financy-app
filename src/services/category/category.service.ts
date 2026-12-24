@@ -42,6 +42,12 @@ function titleInUse(): GraphQLError {
   });
 }
 
+function categoryInUse(): GraphQLError {
+  return new GraphQLError("category still has transactions", {
+    extensions: { code: "CATEGORY_IN_USE" },
+  });
+}
+
 function categoryNotFound(): GraphQLError {
   return new GraphQLError("category not found", {
     extensions: { code: "NOT_FOUND" },
@@ -97,6 +103,24 @@ export class CategoryService {
       }
       if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
         throw titleInUse();
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Throws NOT_FOUND when the category does not exist or belongs to another user,
+   * and CATEGORY_IN_USE when it still has transactions.
+   */
+  async delete(userId: string, id: string): Promise<void> {
+    try {
+      await prisma.category.delete({ where: { id, userId } });
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
+        throw categoryNotFound();
+      }
+      if (isPrismaError(error, PrismaErrorCode.ForeignKeyConstraintFailed)) {
+        throw categoryInUse();
       }
       throw error;
     }

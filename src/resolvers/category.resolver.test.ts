@@ -168,3 +168,39 @@ describe("updateCategory", () => {
     expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
 });
+
+const DELETE_CATEGORY = `
+  mutation DeleteCategory($id: ID!) {
+    deleteCategory(id: $id)
+  }
+`;
+
+describe("deleteCategory", () => {
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(
+      DELETE_CATEGORY,
+      { userId: null },
+      { id: "any-id" },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns true when the category is deleted", async () => {
+    const context = await loggedInUser();
+    const category = await prisma.category.create({
+      data: {
+        title: "Food",
+        titleKey: "food",
+        icon: CategoryIcon.UTENSILS,
+        color: CategoryColor.BLUE,
+        userId: context.userId!,
+      },
+    });
+
+    const result = await run(DELETE_CATEGORY, context, { id: category.id });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.deleteCategory).toBe(true);
+  });
+});
