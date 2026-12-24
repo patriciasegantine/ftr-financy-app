@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from "type-graphql";
+import { Field, ID, Int, ObjectType } from "type-graphql";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 
 /** What the API exposes about a category. The owner's id is left out on purpose. */
@@ -10,12 +10,16 @@ export class CategoryModel {
   @Field(() => String)
   title!: string;
 
-  @Field(() => String, { nullable: true })
-  description!: string | null;
+  /** Empty when the user gave no description. */
+  @Field(() => String)
+  description!: string;
 
   @Field(() => CategoryIcon)
   icon!: CategoryIcon;
 
   @Field(() => CategoryColor)
   color!: CategoryColor;
+
+  @Field(() => Int)
+  transactionCount!: number;
 }

@@ -4,6 +4,7 @@ import type { Context } from "../context/context.js";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 import { prisma } from "../lib/prisma.js";
 import { createSchema } from "../schema.js";
+import { resetDatabase } from "../test/reset-database.js";
 
 // Runs the operations through Apollo Server, the same way the API does.
 let server: ApolloServer<Context>;
@@ -13,7 +14,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await prisma.user.deleteMany();
+  await resetDatabase();
 });
 
 async function run(query: string, context: Context) {
@@ -29,7 +30,7 @@ async function run(query: string, context: Context) {
 
 const CATEGORIES = `
   query {
-    categories { id title description icon color }
+    categories { id title description icon color transactionCount }
   }
 `;
 
@@ -61,9 +62,10 @@ describe("categories", () => {
     expect(result.data?.categories).toEqual([
       expect.objectContaining({
         title: "Food",
-        description: null,
+        description: "",
         icon: "UTENSILS",
         color: "BLUE",
+        transactionCount: 0,
       }),
     ]);
   });

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CategoryColor, CategoryIcon } from "../../enums/category.enums.js";
+import { TransactionType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
+import { resetDatabase } from "../../test/reset-database.js";
 import { CategoryService } from "./category.service.js";
 
 const categoryService = new CategoryService();
@@ -15,8 +17,8 @@ async function createUser(name: string): Promise<string> {
   return user.id;
 }
 
-async function createCategory(userId: string, title: string): Promise<void> {
-  await prisma.category.create({
+async function createCategory(userId: string, title: string): Promise<string> {
+  const category = await prisma.category.create({
     data: {
       title,
       titleKey: title.toLowerCase(),
@@ -25,10 +27,24 @@ async function createCategory(userId: string, title: string): Promise<void> {
       userId,
     },
   });
+  return category.id;
+}
+
+async function createTransaction(userId: string, categoryId: string) {
+  await prisma.transaction.create({
+    data: {
+      description: "Lunch",
+      amountInCents: 2500,
+      type: TransactionType.EXPENSE,
+      date: new Date(),
+      userId,
+      categoryId,
+    },
+  });
 }
 
 beforeEach(async () => {
-  await prisma.user.deleteMany();
+  await resetDatabase();
   anaId = await createUser("ana");
   beaId = await createUser("bea");
 });
@@ -55,6 +71,33 @@ describe("list", () => {
       "Food",
       "market",
     ]);
+  });
+
+  it("counts the transactions of each category", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    await createCategory(anaId, "Travel");
+    await createTransaction(anaId, foodId);
+    await createTransaction(anaId, foodId);
+
+    const categories = await categoryService.list(anaId);
+
+    expect(
+      categories.map(({ title, transactionCount }) => ({
+        title,
+        transactionCount,
+      })),
+    ).toEqual([
+      { title: "Food", transactionCount: 2 },
+      { title: "Travel", transactionCount: 0 },
+    ]);
+  });
+
+  it("returns an empty description when there is none", async () => {
+    await createCategory(anaId, "Food");
+
+    const [category] = await categoryService.list(anaId);
+
+    expect(category?.description).toBe("");
   });
 
   it("returns an empty list for a user with no categories", async () => {
