@@ -104,3 +104,46 @@ describe("list", () => {
     expect(await categoryService.list(anaId)).toEqual([]);
   });
 });
+
+describe("create", () => {
+  const food = {
+    title: "  Food  ",
+    description: "  Meals and groceries  ",
+    icon: CategoryIcon.UTENSILS,
+    color: CategoryColor.BLUE,
+  };
+
+  it("saves the category for the user, without spaces at the ends", async () => {
+    const category = await categoryService.create(anaId, food);
+
+    expect(category).toMatchObject({
+      title: "Food",
+      description: "Meals and groceries",
+      icon: CategoryIcon.UTENSILS,
+      color: CategoryColor.BLUE,
+      transactionCount: 0,
+    });
+    const saved = await prisma.category.findUniqueOrThrow({
+      where: { id: category.id },
+    });
+    expect(saved).toMatchObject({ userId: anaId, titleKey: "food" });
+  });
+
+  it("rejects a title the user already has, ignoring upper and lower case", async () => {
+    await categoryService.create(anaId, food);
+
+    await expect(
+      categoryService.create(anaId, { ...food, title: "FOOD" }),
+    ).rejects.toMatchObject({
+      extensions: { code: "CATEGORY_TITLE_IN_USE" },
+    });
+  });
+
+  it("lets another user use the same title", async () => {
+    await categoryService.create(anaId, food);
+
+    await expect(categoryService.create(beaId, food)).resolves.toMatchObject({
+      title: "Food",
+    });
+  });
+});

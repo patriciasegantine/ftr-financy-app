@@ -17,9 +17,13 @@ beforeEach(async () => {
   await resetDatabase();
 });
 
-async function run(query: string, context: Context) {
+async function run(
+  query: string,
+  context: Context,
+  variables?: Record<string, unknown>,
+) {
   const response = await server.executeOperation(
-    { query },
+    { query, variables },
     { contextValue: context },
   );
   if (response.body.kind !== "single") {
@@ -68,5 +72,65 @@ describe("categories", () => {
         transactionCount: 0,
       }),
     ]);
+  });
+});
+
+const CREATE_CATEGORY = `
+  mutation CreateCategory($input: CategoryInput!) {
+    createCategory(input: $input) { id title }
+  }
+`;
+
+describe("createCategory", () => {
+  const input = {
+    title: "Food",
+    description: "",
+    icon: "UTENSILS",
+    color: "BLUE",
+  };
+
+  async function loggedInUser(): Promise<Context> {
+    const user = await prisma.user.create({
+      data: { name: "Ana", email: "ana@mail.com", passwordHash: "hash" },
+    });
+    return { userId: user.id };
+  }
+
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(CREATE_CATEGORY, { userId: null }, { input });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("rejects a blank title", async () => {
+    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+      input: { ...input, title: "   " },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+
+  it("rejects a title longer than 50 characters", async () => {
+    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+      input: { ...input, title: "a".repeat(51) },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+
+  it("rejects a description longer than 200 characters", async () => {
+    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+      input: { ...input, description: "a".repeat(201) },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+
+  it("rejects an icon outside the list", async () => {
+    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+      input: { ...input, icon: "ROCKET" },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
 });

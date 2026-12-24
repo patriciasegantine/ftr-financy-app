@@ -1,9 +1,10 @@
-import { Authorized, Ctx, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import type { Context } from "../context/context.js";
+import { CategoryInput } from "../inputs/category.input.js";
 import { CategoryModel } from "../models/category.model.js";
 import { CategoryService } from "../services/category/category.service.js";
 
-/** Every operation here requires authentication, including ones added later. */
+// @Authorized() rejects requests without a user, so userId is always set below.
 @Authorized()
 @Resolver(() => CategoryModel)
 export class CategoryResolver {
@@ -11,7 +12,14 @@ export class CategoryResolver {
 
   @Query(() => [CategoryModel])
   categories(@Ctx() { userId }: Context): Promise<CategoryModel[]> {
-    // @Authorized() has already rejected requests without a user.
     return this.categoryService.list(userId!);
+  }
+
+  @Mutation(() => CategoryModel)
+  createCategory(
+    @Arg("input", () => CategoryInput) input: CategoryInput,
+    @Ctx() { userId }: Context,
+  ): Promise<CategoryModel> {
+    return this.categoryService.create(userId!, input);
   }
 }

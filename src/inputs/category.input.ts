@@ -1,8 +1,7 @@
-import { IsOptional, IsString, Matches } from "class-validator";
+import { Matches, MaxLength } from "class-validator";
 import { Field, InputType } from "type-graphql";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 
-// At least one character that is not a space.
 const NOT_BLANK = /\S/;
 
 /** Used to create and to edit: the form always sends every field. */
@@ -10,12 +9,12 @@ const NOT_BLANK = /\S/;
 export class CategoryInput {
   @Field(() => String)
   @Matches(NOT_BLANK, { message: "title must not be blank" })
+  @MaxLength(50, { message: "title must have at most 50 characters" })
   title!: string;
 
-  @Field(() => String, { nullable: true })
-  @IsOptional()
-  @IsString()
-  description?: string | null;
+  @Field(() => String)
+  @MaxLength(200, { message: "description must have at most 200 characters" })
+  description!: string;
 
   @Field(() => CategoryIcon)
   icon!: CategoryIcon;
