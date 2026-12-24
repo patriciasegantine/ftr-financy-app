@@ -1,14 +1,20 @@
 import { ArrowUpDown, Plus, Tag } from "lucide-react";
+import { useState } from "react";
 import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { PageHeader } from "../../components/page-header/page-header";
 import { categoriesMock } from "./categories-mock";
 import { CategoryCard } from "./category-card";
+import { CategoryFormDialog } from "./category-form-dialog";
 import { CategoryStatCard } from "./category-stat-card";
 import type { Category } from "./category.types";
 
 export function CategoriesPage() {
-  // Disabled until the category form is built.
-  const newCategory = { label: "New category", icon: <Plus />, disabled: true };
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const newCategory = {
+    label: "New category",
+    icon: <Plus />,
+    onClick: () => setIsFormOpen(true),
+  };
 
   const categories = categoriesMock;
   const transactionCount = categories.reduce(
@@ -65,6 +71,8 @@ export function CategoriesPage() {
           ))}
         </ul>
       </section>
+
+      <CategoryFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
     </>
   );
 }
