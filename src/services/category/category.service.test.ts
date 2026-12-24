@@ -147,3 +147,67 @@ describe("create", () => {
     });
   });
 });
+
+describe("update", () => {
+  const market = {
+    title: "  Market  ",
+    description: "  Groceries  ",
+    icon: CategoryIcon.SHOPPING_CART,
+    color: CategoryColor.GREEN,
+  };
+
+  it("saves the changes, without spaces at the ends", async () => {
+    const foodId = await createCategory(anaId, "Food");
+
+    const category = await categoryService.update(anaId, foodId, market);
+
+    expect(category).toMatchObject({
+      id: foodId,
+      title: "Market",
+      description: "Groceries",
+      icon: CategoryIcon.SHOPPING_CART,
+      color: CategoryColor.GREEN,
+    });
+    const saved = await prisma.category.findUniqueOrThrow({
+      where: { id: foodId },
+    });
+    expect(saved.titleKey).toBe("market");
+  });
+
+  it("does not change another user's category", async () => {
+    const travelId = await createCategory(beaId, "Travel");
+
+    await expect(
+      categoryService.update(anaId, travelId, market),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+    const saved = await prisma.category.findUniqueOrThrow({
+      where: { id: travelId },
+    });
+    expect(saved.title).toBe("Travel");
+  });
+
+  it("rejects an id that does not exist", async () => {
+    await expect(
+      categoryService.update(anaId, "missing-id", market),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+  });
+
+  it("rejects the title of another of the user's categories", async () => {
+    await createCategory(anaId, "Market");
+    const foodId = await createCategory(anaId, "Food");
+
+    await expect(
+      categoryService.update(anaId, foodId, { ...market, title: "MARKET" }),
+    ).rejects.toMatchObject({
+      extensions: { code: "CATEGORY_TITLE_IN_USE" },
+    });
+  });
+
+  it("lets the user change only the case of the category's own title", async () => {
+    const marketId = await createCategory(anaId, "market");
+
+    await expect(
+      categoryService.update(anaId, marketId, market),
+    ).resolves.toMatchObject({ title: "Market" });
+  });
+});

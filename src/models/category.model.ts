@@ -10,7 +10,6 @@ export class CategoryModel {
   @Field(() => String)
   title!: string;
 
-  /** Empty when the user gave no description. */
   @Field(() => String)
   description!: string;
 

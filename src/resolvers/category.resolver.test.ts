@@ -32,6 +32,13 @@ async function run(
   return response.body.singleResult;
 }
 
+async function loggedInUser(): Promise<Context> {
+  const user = await prisma.user.create({
+    data: { name: "Ana", email: "ana@mail.com", passwordHash: "hash" },
+  });
+  return { userId: user.id };
+}
+
 const CATEGORIES = `
   query {
     categories { id title description icon color transactionCount }
@@ -89,13 +96,6 @@ describe("createCategory", () => {
     color: "BLUE",
   };
 
-  async function loggedInUser(): Promise<Context> {
-    const user = await prisma.user.create({
-      data: { name: "Ana", email: "ana@mail.com", passwordHash: "hash" },
-    });
-    return { userId: user.id };
-  }
-
   it("rejects a request without a logged-in user", async () => {
     const result = await run(CREATE_CATEGORY, { userId: null }, { input });
 
@@ -129,6 +129,40 @@ describe("createCategory", () => {
   it("rejects an icon outside the list", async () => {
     const result = await run(CREATE_CATEGORY, await loggedInUser(), {
       input: { ...input, icon: "ROCKET" },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+});
+
+const UPDATE_CATEGORY = `
+  mutation UpdateCategory($id: ID!, $input: CategoryInput!) {
+    updateCategory(id: $id, input: $input) { id title }
+  }
+`;
+
+describe("updateCategory", () => {
+  const input = {
+    title: "Food",
+    description: "",
+    icon: "UTENSILS",
+    color: "BLUE",
+  };
+
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(
+      UPDATE_CATEGORY,
+      { userId: null },
+      { id: "any-id", input },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("rejects a blank title", async () => {
+    const result = await run(UPDATE_CATEGORY, await loggedInUser(), {
+      id: "any-id",
+      input: { ...input, title: "   " },
     });
 
     expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");

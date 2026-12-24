@@ -42,6 +42,12 @@ function titleInUse(): GraphQLError {
   });
 }
 
+function categoryNotFound(): GraphQLError {
+  return new GraphQLError("category not found", {
+    extensions: { code: "NOT_FOUND" },
+  });
+}
+
 export class CategoryService {
   /** The user's categories, in alphabetical order, ignoring upper and lower case. */
   async list(userId: string): Promise<CategoryModel[]> {
@@ -62,6 +68,33 @@ export class CategoryService {
       });
       return toCategoryModel(category);
     } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
+        throw titleInUse();
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Throws NOT_FOUND when the category does not exist or belongs to another user,
+   * and CATEGORY_TITLE_IN_USE when another of the user's categories has this title.
+   */
+  async update(
+    userId: string,
+    id: string,
+    input: CategoryInput,
+  ): Promise<CategoryModel> {
+    try {
+      const category = await prisma.category.update({
+        where: { id, userId },
+        data: toCategoryData(input),
+        include: withTransactionCount,
+      });
+      return toCategoryModel(category);
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
+        throw categoryNotFound();
+      }
       if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
         throw titleInUse();
       }

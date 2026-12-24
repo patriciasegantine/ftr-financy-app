@@ -1,4 +1,12 @@
-import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import {
+  Arg,
+  Authorized,
+  Ctx,
+  ID,
+  Mutation,
+  Query,
+  Resolver,
+} from "type-graphql";
 import type { Context } from "../context/context.js";
 import { CategoryInput } from "../inputs/category.input.js";
 import { CategoryModel } from "../models/category.model.js";
@@ -21,5 +29,14 @@ export class CategoryResolver {
     @Ctx() { userId }: Context,
   ): Promise<CategoryModel> {
     return this.categoryService.create(userId!, input);
+  }
+
+  @Mutation(() => CategoryModel)
+  updateCategory(
+    @Arg("id", () => ID) id: string,
+    @Arg("input", () => CategoryInput) input: CategoryInput,
+    @Ctx() { userId }: Context,
+  ): Promise<CategoryModel> {
+    return this.categoryService.update(userId!, id, input);
   }
 }
