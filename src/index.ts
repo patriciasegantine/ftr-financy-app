@@ -1,24 +1,13 @@
-// Must be the first import: TypeGraphQL's decorators depend on it.
-import "reflect-metadata";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
 import cors from "cors";
 import express from "express";
-import { buildSchema } from "type-graphql";
 import { createContext, type Context } from "./context/context.js";
 import { env } from "./env.js";
-import { authChecker } from "./lib/auth-checker/auth-checker.js";
-import { AuthResolver } from "./resolvers/auth.resolver.js";
-import { HealthResolver } from "./resolvers/health.resolver.js";
+import { createSchema } from "./schema.js";
 
 async function main() {
-  const schema = await buildSchema({
-    resolvers: [AuthResolver, HealthResolver],
-    // Runs the class-validator rules declared on the input classes.
-    validate: true,
-    // Decides who may run the operations marked with @Authorized().
-    authChecker,
-  });
+  const schema = await createSchema();
 
   const server = new ApolloServer<Context>({ schema });
   await server.start();
