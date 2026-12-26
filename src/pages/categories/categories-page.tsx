@@ -1,14 +1,33 @@
 import { ArrowUpDown, Plus, Tag } from "lucide-react";
+import { useState } from "react";
 import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { PageHeader } from "../../components/page-header/page-header";
 import { categoriesMock } from "./categories-mock";
 import { CategoryCard } from "./category-card";
+import { CategoryFormDialog } from "./category-form-dialog";
 import { CategoryStatCard } from "./category-stat-card";
 import type { Category } from "./category.types";
 
 export function CategoriesPage() {
-  // Disabled until the category form is built.
-  const newCategory = { label: "New category", icon: <Plus />, disabled: true };
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  // Kept after closing, so the title does not change during the closing animation.
+  const [editing, setEditing] = useState<Category>();
+
+  function openForm(category?: Category) {
+    setEditing(category);
+    setIsFormOpen(true);
+  }
+
+  // Until the categories API is connected, saving only closes the form.
+  function saveCategory() {
+    setIsFormOpen(false);
+  }
+
+  const newCategory = {
+    label: "New category",
+    icon: <Plus />,
+    onClick: () => openForm(),
+  };
 
   const categories = categoriesMock;
   const transactionCount = categories.reduce(
@@ -60,11 +79,21 @@ export function CategoriesPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {categories.map((category) => (
             <li key={category.id}>
-              <CategoryCard category={category} />
+              <CategoryCard
+                category={category}
+                onEdit={() => openForm(category)}
+              />
             </li>
           ))}
         </ul>
       </section>
+
+      <CategoryFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        category={editing}
+        onSave={saveCategory}
+      />
     </>
   );
 }

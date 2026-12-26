@@ -9,6 +9,25 @@
 
   --font-sans: "Inter", sans-serif;
 
+  /* Dialog: Radix waits for the closing animation before removing it. */
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-fade-out: fade-in 150ms ease-in reverse;
+  --animate-dialog-in: dialog-in 200ms ease-out;
+  --animate-dialog-out: dialog-in 150ms ease-in reverse;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
   --color-brand-dark: #124b2b;
   --color-brand-base: #1f6f43;
 
