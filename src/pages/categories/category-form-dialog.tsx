@@ -10,7 +10,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/dialog/dialog";
+import { FormError } from "../../components/form-error/form-error";
 import { Input } from "../../components/input/input";
+import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
+import { CATEGORY_TITLE_IN_USE } from "./categories-api";
 import {
   categoryFormSchema,
   type CategoryFormValues,
@@ -79,6 +82,7 @@ function CategoryForm({
     register,
     handleSubmit,
     clearErrors,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
@@ -92,10 +96,24 @@ function CategoryForm({
     reValidateMode: "onSubmit",
   });
 
+  async function onSubmit(values: CategoryFormValues) {
+    try {
+      await onSave(values);
+    } catch (error) {
+      if (isApiError(error, CATEGORY_TITLE_IN_USE)) {
+        setError("title", {
+          message: "A category with this title already exists",
+        });
+      } else {
+        setError("root.server", { message: GENERIC_ERROR });
+      }
+    }
+  }
+
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(onSave)}
+      onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-4">
@@ -109,7 +127,10 @@ function CategoryForm({
           label="Description"
           placeholder="Category description"
           helper="Optional"
-          {...register("description")}
+          error={errors.description?.message}
+          {...register("description", {
+            onChange: () => clearErrors("description"),
+          })}
         />
 
         <CategoryOptionGroup<CategoryIconName>
@@ -144,6 +165,7 @@ function CategoryForm({
       </div>
 
       <DialogFooter>
+        <FormError message={errors.root?.server?.message} />
         <Button type="submit" disabled={isSubmitting}>
           Save
         </Button>
