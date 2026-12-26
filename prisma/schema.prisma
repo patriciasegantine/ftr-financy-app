@@ -12,6 +12,36 @@ enum TransactionType {
   EXPENSE
 }
 
+enum CategoryColor {
+  GREEN
+  BLUE
+  PURPLE
+  PINK
+  RED
+  ORANGE
+  YELLOW
+}
+
+/// The icons a category can use, named after their lucide icons.
+enum CategoryIcon {
+  BRIEFCASE_BUSINESS
+  CAR_FRONT
+  HEART_PULSE
+  PIGGY_BANK
+  SHOPPING_CART
+  TICKET
+  TOOL_CASE
+  UTENSILS
+  PAW_PRINT
+  HOUSE
+  GIFT
+  DUMBBELL
+  BOOK_OPEN
+  BAGGAGE_CLAIM
+  MAILBOX
+  RECEIPT_TEXT
+}
+
 model User {
   id           String        @id @default(uuid())
   name         String
@@ -26,9 +56,11 @@ model User {
 model Category {
   id           String        @id @default(uuid())
   title        String
+  /// The title trimmed and in lower case, used only to find repeated titles.
+  titleKey     String
   description  String?
-  icon         String
-  color        String
+  icon         CategoryIcon
+  color        CategoryColor
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   userId       String
@@ -36,7 +68,7 @@ model Category {
   transactions Transaction[]
 
   // Two users can use the same title; one user cannot repeat it.
-  @@unique([userId, title])
+  @@unique([userId, titleKey])
 }
 
 model Transaction {

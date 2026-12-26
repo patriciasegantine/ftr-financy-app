@@ -1,7 +1,6 @@
 import { Query, Resolver } from "type-graphql";
 
-// A GraphQL schema needs at least one query to start.
-// Remove this file once the category resolver exists.
+/** Answers "ok" while the API is running. Needs no login and no database. */
 @Resolver()
 export class HealthResolver {
   @Query(() => String)

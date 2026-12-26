@@ -24,11 +24,16 @@ In development.
 - [x] GraphQL server, CORS and environment validation
 - [x] Database schema and first migration
 - [x] Sign up and log in with JWT
-- [ ] Create, edit, delete and list categories
+- [x] Create, edit, delete and list categories
 - [ ] Create, edit, delete and list transactions
 - [ ] Restrict each user to their own data
 
-Available now: the `signUp` and `login` mutations, which return a token, and the `me` query, which returns the logged-in user. To identify the user, send the token in the `Authorization: Bearer <token>` header.
+Available now:
+
+- `signUp` and `login`, which return a token, and `me`, which returns the logged-in user.
+- `categories`, `createCategory`, `updateCategory` and `deleteCategory`, limited to the logged-in user's own categories.
+
+To identify the user, send the token in the `Authorization: Bearer <token>` header.
 
 ## Tech stack
 
@@ -119,12 +124,15 @@ prisma/
 src/
 ├── index.ts         # Express, CORS and Apollo setup
 ├── env.ts           # Environment variable checks
+├── schema.ts        # GraphQL schema, shared by the server and the tests
 ├── context/         # Identifies the user of each request from the token
+├── enums/           # Prisma enums exposed to GraphQL
 ├── inputs/          # Data the API accepts, with validation rules
 ├── models/          # Data the API returns
 ├── resolvers/       # GraphQL queries and mutations
 ├── services/        # Business rules
-└── lib/             # Prisma client, password hashing and tokens
+├── lib/             # Prisma client, passwords, tokens, auth checker and Prisma errors
+└── test/            # Test helpers
 ```
 
 Each test sits next to the file it covers.

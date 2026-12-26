@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "../../lib/prisma.js";
 import { verifyToken } from "../../lib/token/token.js";
+import { resetDatabase } from "../../test/reset-database.js";
 import { AuthService } from "./auth.service.js";
 
 const authService = new AuthService();
 const ana = { name: "Ana", email: "ana@mail.com", password: "Financy@2026" };
 
 beforeEach(async () => {
-  await prisma.user.deleteMany();
+  await resetDatabase();
 });
 
 describe("signUp", () => {
