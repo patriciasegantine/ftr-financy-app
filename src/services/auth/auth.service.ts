@@ -2,6 +2,10 @@ import { GraphQLError } from "graphql";
 import type { LoginInput, SignUpInput } from "../../inputs/auth.input.js";
 import { hashPassword, verifyPassword } from "../../lib/password/password.js";
 import { prisma } from "../../lib/prisma.js";
+import {
+  isPrismaError,
+  PrismaErrorCode,
+} from "../../lib/prisma-errors/prisma-errors.js";
 import { createToken } from "../../lib/token/token.js";
 import type { AuthPayloadModel } from "../../models/auth-payload.model.js";
 import type { UserModel } from "../../models/user.model.js";
@@ -11,22 +15,23 @@ export class AuthService {
     // Ana@mail.com and ana@mail.com must be the same account.
     const email = input.email.toLowerCase();
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      throw new GraphQLError("email is already in use", {
-        extensions: { code: "BAD_USER_INPUT" },
+    try {
+      const user = await prisma.user.create({
+        data: {
+          name: input.name.trim(),
+          email,
+          passwordHash: await hashPassword(input.password),
+        },
       });
+      return { token: createToken(user.id), user };
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
+        throw new GraphQLError("email is already in use", {
+          extensions: { code: "EMAIL_ALREADY_IN_USE" },
+        });
+      }
+      throw error;
     }
-
-    const user = await prisma.user.create({
-      data: {
-        name: input.name.trim(),
-        email,
-        passwordHash: await hashPassword(input.password),
-      },
-    });
-
-    return { token: createToken(user.id), user };
   }
 
   async login(input: LoginInput): Promise<AuthPayloadModel> {
