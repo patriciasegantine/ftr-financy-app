@@ -22,6 +22,8 @@ export const Primary: Story = {}
 
 export const Outline: Story = { args: { variant: 'outline' } }
 
+export const Danger: Story = { args: { variant: 'danger', children: 'Delete' } }
+
 export const Small: Story = { args: { size: 'sm' } }
 
 export const Disabled: Story = { args: { disabled: true } }
