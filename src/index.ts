@@ -1,15 +1,12 @@
-import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
 import cors from "cors";
 import express from "express";
-import { createContext, type Context } from "./context/context.js";
+import { createContext } from "./context/context.js";
 import { env } from "./env.js";
-import { createSchema } from "./schema.js";
+import { createServer } from "./server.js";
 
 async function main() {
-  const schema = await createSchema();
-
-  const server = new ApolloServer<Context>({ schema });
+  const server = await createServer();
   await server.start();
 
   const app = express();
