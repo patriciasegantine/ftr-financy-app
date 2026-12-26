@@ -11,7 +11,6 @@ import { HealthResolver } from "./resolvers/health.resolver.js";
 export function createSchema(): Promise<GraphQLSchema> {
   return buildSchema({
     resolvers: [AuthResolver, CategoryResolver, HealthResolver],
-    // Runs the class-validator rules declared on the input classes.
     validate: true,
     authChecker,
   });

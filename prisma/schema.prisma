@@ -12,7 +12,6 @@ enum TransactionType {
   EXPENSE
 }
 
-/// The color families a category can use.
 enum CategoryColor {
   GREEN
   BLUE
