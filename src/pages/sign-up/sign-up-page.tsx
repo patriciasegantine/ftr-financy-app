@@ -42,7 +42,7 @@ export function SignUpPage() {
       if (data) await session.start(data.signUp.token, false);
     } catch (error) {
       setError("root.server", {
-        message: isApiError(error, "BAD_USER_INPUT", "email is already in use")
+        message: isApiError(error, "EMAIL_ALREADY_IN_USE")
           ? "An account with this email already exists."
           : GENERIC_ERROR,
       });
