@@ -1,4 +1,4 @@
-/** Same names and order as the enums in the API. The form lists the options in this order. */
+/** Same names and order as the enums in the API. */
 export const categoryColors = [
   'GREEN',
   'BLUE',

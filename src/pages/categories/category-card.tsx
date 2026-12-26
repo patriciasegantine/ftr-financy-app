@@ -6,9 +6,10 @@ import type { Category } from "./category.types";
 
 interface CategoryCardProps {
   category: Category;
+  onEdit: () => void;
 }
 
-export function CategoryCard({ category }: CategoryCardProps) {
+export function CategoryCard({ category, onEdit }: CategoryCardProps) {
   const { title, description, icon, color, transactionCount } = category;
   const countLabel = `${transactionCount} ${transactionCount === 1 ? "transaction" : "transactions"}`;
 
@@ -16,12 +17,12 @@ export function CategoryCard({ category }: CategoryCardProps) {
     <article className="flex h-full flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 lg:gap-5 lg:p-6">
       <div className="flex items-start justify-between gap-3">
         <CategoryIcon icon={icon} color={color} />
-        {/* Disabled until the category form and the API are ready. */}
         <div className="flex gap-2">
+          {/* Disabled until deleting is connected to the API. */}
           <IconButton variant="danger" aria-label={`Delete ${title}`} disabled>
             <Trash />
           </IconButton>
-          <IconButton aria-label={`Edit ${title}`} disabled>
+          <IconButton aria-label={`Edit ${title}`} onClick={onEdit}>
             <SquarePen />
           </IconButton>
         </div>

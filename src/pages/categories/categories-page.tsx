@@ -10,10 +10,23 @@ import type { Category } from "./category.types";
 
 export function CategoriesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  // Kept after closing, so the title does not change during the closing animation.
+  const [editing, setEditing] = useState<Category>();
+
+  function openForm(category?: Category) {
+    setEditing(category);
+    setIsFormOpen(true);
+  }
+
+  // Until the categories API is connected, saving only closes the form.
+  function saveCategory() {
+    setIsFormOpen(false);
+  }
+
   const newCategory = {
     label: "New category",
     icon: <Plus />,
-    onClick: () => setIsFormOpen(true),
+    onClick: () => openForm(),
   };
 
   const categories = categoriesMock;
@@ -66,13 +79,21 @@ export function CategoriesPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {categories.map((category) => (
             <li key={category.id}>
-              <CategoryCard category={category} />
+              <CategoryCard
+                category={category}
+                onEdit={() => openForm(category)}
+              />
             </li>
           ))}
         </ul>
       </section>
 
-      <CategoryFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <CategoryFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        category={editing}
+        onSave={saveCategory}
+      />
     </>
   );
 }
