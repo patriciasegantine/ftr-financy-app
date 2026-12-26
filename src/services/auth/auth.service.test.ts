@@ -27,7 +27,7 @@ describe("signUp", () => {
 
     await expect(
       authService.signUp({ ...ana, email: "ANA@mail.com" }),
-    ).rejects.toThrow("email is already in use");
+    ).rejects.toMatchObject({ extensions: { code: "EMAIL_ALREADY_IN_USE" } });
   });
 });
 
