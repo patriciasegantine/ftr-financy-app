@@ -1,98 +1,99 @@
-import { ArrowUpDown, Plus, Tag } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
-import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { PageHeader } from "../../components/page-header/page-header";
-import { categoriesMock } from "./categories-mock";
-import { CategoryCard } from "./category-card";
-import { CategoryFormDialog } from "./category-form-dialog";
-import { CategoryStatCard } from "./category-stat-card";
-import type { Category } from "./category.types";
+import { Spinner } from "../../components/spinner/spinner";
+import { CategoriesList } from "./list/categories-list";
+import { CategoriesError } from "./list/categories-error";
+import { CategoriesSummary } from "./summary/categories-summary";
+import { CategoryFormDialog } from "./form/category-form-dialog";
+import type { CategoryFormValues } from "./form/category-form-schema";
+import type { Category } from "../../categories/category.types";
+import { DeleteCategoryDialog } from "./delete-category-dialog";
+import { useCategories } from "../../categories/use-categories";
 
 export function CategoriesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   // Kept after closing, so the title does not change during the closing animation.
   const [editing, setEditing] = useState<Category>();
 
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Category>();
+
+  const {
+    categories,
+    loading,
+    refetch,
+    createCategory,
+    updateCategory,
+    deleteCategory,
+  } = useCategories();
+
+  function openDelete(category: Category) {
+    setDeleting(category);
+    setIsDeleteOpen(true);
+  }
+
+  async function confirmDelete(category: Category) {
+    await deleteCategory(category.id);
+    setIsDeleteOpen(false);
+  }
+
   function openForm(category?: Category) {
     setEditing(category);
     setIsFormOpen(true);
   }
 
-  // Until the categories API is connected, saving only closes the form.
-  function saveCategory() {
+  async function saveCategory(values: CategoryFormValues) {
+    if (editing) {
+      await updateCategory(editing.id, values);
+    } else {
+      await createCategory(values);
+    }
     setIsFormOpen(false);
   }
-
-  const newCategory = {
-    label: "New category",
-    icon: <Plus />,
-    onClick: () => openForm(),
-  };
-
-  const categories = categoriesMock;
-  const transactionCount = categories.reduce(
-    (total, category) => total + category.transactionCount,
-    0,
-  );
-  const mostUsed = categories.reduce<Category | undefined>(
-    (top, category) =>
-      !top || category.transactionCount > top.transactionCount ? category : top,
-    undefined,
-  );
 
   return (
     <>
       <PageHeader
         title="Categories"
         description="Organize your transactions by categories"
-        action={newCategory}
+        action={{
+          label: "New category",
+          icon: <Plus />,
+          onClick: () => openForm(),
+        }}
       />
 
-      <div className="grid gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-6">
-        <CategoryStatCard
-          icon={<Tag className="text-gray-700" />}
-          label="Total categories"
-          value={categories.length}
-        />
-        <CategoryStatCard
-          icon={<ArrowUpDown className="text-purple-base" />}
-          label="Total transactions"
-          value={transactionCount}
-        />
-        {mostUsed && (
-          <CategoryStatCard
-            icon={
-              <CategoryIcon
-                icon={mostUsed.icon}
-                color={mostUsed.color}
-                variant="plain"
-              />
-            }
-            label="Most used category"
-            value={mostUsed.title}
+      {/* Only without data: a refetch after saving keeps the list on screen. */}
+      {!categories && loading ? (
+        <div className="flex justify-center py-16 lg:mt-6">
+          <Spinner label="Loading categories" />
+        </div>
+      ) : !categories ? (
+        <CategoriesError onRetry={() => refetch()} />
+      ) : (
+        <>
+          <CategoriesSummary categories={categories} />
+          <CategoriesList
+            categories={categories}
+            onEdit={openForm}
+            onDelete={openDelete}
           />
-        )}
-      </div>
-
-      <section className="mt-4 max-lg:mb-12 lg:mt-6">
-        <h2 className="sr-only">All categories</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <CategoryCard
-                category={category}
-                onEdit={() => openForm(category)}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+        </>
+      )}
 
       <CategoryFormDialog
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         category={editing}
         onSave={saveCategory}
+      />
+
+      <DeleteCategoryDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        category={deleting}
+        onConfirm={confirmDelete}
       />
     </>
   );

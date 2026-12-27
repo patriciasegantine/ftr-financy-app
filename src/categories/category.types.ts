@@ -40,3 +40,5 @@ export interface Category {
   color: CategoryColor
   transactionCount: number
 }
+
+export type CategoryInput = Omit<Category, 'id' | 'transactionCount'>

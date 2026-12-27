@@ -1,18 +1,13 @@
-import { LoaderCircle, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import logo from "../../assets/logo.svg";
 import { Button } from "../../components/button/button";
+import { Spinner } from "../../components/spinner/spinner";
 
 /** Shown while the app checks whether someone is logged in. */
 export function SessionLoading() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100">
-      <LoaderCircle
-        aria-hidden
-        className="size-8 animate-spin text-brand-base motion-reduce:animate-none"
-      />
-      <span className="sr-only" role="status">
-        Loading
-      </span>
+      <Spinner label="Loading" />
     </main>
   );
 }

@@ -2,6 +2,7 @@ const variants = {
   primary: 'bg-brand-base text-white not-disabled:hover:bg-brand-dark',
   outline:
     'inset-ring inset-ring-gray-300 bg-white text-gray-700 not-disabled:hover:bg-gray-200',
+  danger: 'bg-red-base text-white not-disabled:hover:bg-red-dark',
 }
 
 const sizes = {

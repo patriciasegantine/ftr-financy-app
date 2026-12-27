@@ -17,7 +17,7 @@ import {
   Utensils,
   type LucideIcon,
 } from "lucide-react";
-import type { CategoryIconName } from "../../pages/categories/category.types";
+import type { CategoryIconName } from "../../categories/category.types";
 
 export const categoryIcons: Record<CategoryIconName, LucideIcon> = {
   BRIEFCASE_BUSINESS: BriefcaseBusiness,

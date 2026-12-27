@@ -40,6 +40,20 @@ describe("category form", () => {
     expect(result).toMatchObject({ title: "Food", description: "Meals out" });
   });
 
+  it("accepts a title of 50 characters and rejects 51", () => {
+    expect(errorsFor("title", "a".repeat(50))).toEqual([]);
+    expect(errorsFor("title", "a".repeat(51))).toEqual([
+      "Use at most 50 characters",
+    ]);
+  });
+
+  it("accepts a description of 200 characters and rejects 201", () => {
+    expect(errorsFor("description", "a".repeat(200))).toEqual([]);
+    expect(errorsFor("description", "a".repeat(201))).toEqual([
+      "Use at most 200 characters",
+    ]);
+  });
+
   it("rejects an icon the API does not know", () => {
     expect(errorsFor("icon", "ROCKET")).toEqual(["Choose an icon"]);
   });

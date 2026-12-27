@@ -76,6 +76,12 @@
 }
 
 @layer base {
+  /* Replaces the browser's blue outline with the brand color, for keyboard focus only. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-base);
+    outline-offset: 2px;
+  }
+
   /* The open mobile menu fills the screen, so the page behind must not scroll. */
   body:has(#mobile-menu[data-open="true"]) {
     @apply max-md:overflow-hidden;

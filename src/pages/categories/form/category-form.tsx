@@ -1,16 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "../../components/button/button";
-import { categoryIcons } from "../../components/category-icon/category-icons";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../components/dialog/dialog";
-import { Input } from "../../components/input/input";
+import { Button } from "../../../components/button/button";
+import { categoryIcons } from "../../../components/category-icon/category-icons";
+import { DialogFooter } from "../../../components/dialog/dialog";
+import { FormError } from "../../../components/form-error/form-error";
+import { Input } from "../../../components/input/input";
+import { GENERIC_ERROR, isApiError } from "../../../lib/api-error";
+import { CATEGORY_TITLE_IN_USE } from "../../../categories/categories-api";
 import {
   categoryFormSchema,
   type CategoryFormValues,
@@ -22,7 +19,7 @@ import {
   type Category,
   type CategoryColor,
   type CategoryIconName,
-} from "./category.types";
+} from "../../../categories/category.types";
 
 const swatches: Record<CategoryColor, string> = {
   GREEN: "bg-green-base",
@@ -39,50 +36,25 @@ function toLabel(value: string) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-interface CategoryFormDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface CategoryFormProps {
   category?: Category;
   onSave: (values: CategoryFormValues) => void | Promise<void>;
+  onDirtyChange: (isDirty: boolean) => void;
 }
 
-export function CategoryFormDialog({
-  open,
-  onOpenChange,
+export function CategoryForm({
   category,
   onSave,
-}: CategoryFormDialogProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {category ? "Edit category" : "New category"}
-          </DialogTitle>
-          <DialogDescription>
-            Organize your transactions with categories
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Inside the content, which unmounts on close: every opening starts a fresh form. */}
-        <CategoryForm category={category} onSave={onSave} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CategoryForm({
-  category,
-  onSave,
-}: Pick<CategoryFormDialogProps, "category" | "onSave">) {
+  onDirtyChange,
+}: CategoryFormProps) {
   const {
     register,
     handleSubmit,
     clearErrors,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
-    // A new category starts with the first icon and color, so only the title is needed.
     defaultValues: {
       title: category?.title ?? "",
       description: category?.description ?? "",
@@ -92,10 +64,34 @@ function CategoryForm({
     reValidateMode: "onSubmit",
   });
 
+  useEffect(() => {
+    onDirtyChange(isDirty);
+    return () => onDirtyChange(false);
+  }, [isDirty, onDirtyChange]);
+
+  async function onSubmit(values: CategoryFormValues) {
+    try {
+      await onSave(values);
+    } catch (error) {
+      if (isApiError(error, CATEGORY_TITLE_IN_USE)) {
+        setError(
+          "title",
+          {
+            message:
+              "You already have a category with this title. Choose another one.",
+          },
+          { shouldFocus: true },
+        );
+      } else {
+        setError("root.server", { message: GENERIC_ERROR });
+      }
+    }
+  }
+
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(onSave)}
+      onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-4">
@@ -109,7 +105,10 @@ function CategoryForm({
           label="Description"
           placeholder="Category description"
           helper="Optional"
-          {...register("description")}
+          error={errors.description?.message}
+          {...register("description", {
+            onChange: () => clearErrors("description"),
+          })}
         />
 
         <CategoryOptionGroup<CategoryIconName>
@@ -144,6 +143,7 @@ function CategoryForm({
       </div>
 
       <DialogFooter>
+        <FormError message={errors.root?.server?.message} />
         <Button type="submit" disabled={isSubmitting}>
           Save
         </Button>
