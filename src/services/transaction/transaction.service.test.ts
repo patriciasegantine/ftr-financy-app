@@ -287,3 +287,32 @@ describe("update", () => {
     });
   });
 });
+
+describe("delete", () => {
+  let transactionId: string;
+
+  beforeEach(async () => {
+    await createTransaction(anaId, anaCategoryId, "Lunch", "2025-11-01");
+    ({ id: transactionId } = await prisma.transaction.findFirstOrThrow());
+  });
+
+  it("deletes the user's transaction", async () => {
+    await transactionService.delete(anaId, transactionId);
+
+    expect(await prisma.transaction.count()).toBe(0);
+  });
+
+  it("returns NOT_FOUND for a transaction of another user and keeps it", async () => {
+    await expect(
+      transactionService.delete(beaId, transactionId),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+
+    expect(await prisma.transaction.count()).toBe(1);
+  });
+
+  it("returns NOT_FOUND for a transaction that does not exist", async () => {
+    await expect(
+      transactionService.delete(anaId, "missing"),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+  });
+});

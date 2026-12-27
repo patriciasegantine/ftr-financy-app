@@ -303,3 +303,42 @@ describe("updateTransaction", () => {
     expect(result.errors?.[0]?.extensions?.code).toBe("CATEGORY_NOT_FOUND");
   });
 });
+
+const DELETE_TRANSACTION = `
+  mutation DeleteTransaction($id: ID!) {
+    deleteTransaction(id: $id)
+  }
+`;
+
+describe("deleteTransaction", () => {
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(
+      DELETE_TRANSACTION,
+      { userId: null },
+      { id: "any" },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns true after deleting the transaction", async () => {
+    const context = await userWithTransactions(1);
+    const transaction = await prisma.transaction.findFirstOrThrow();
+
+    const result = await run(DELETE_TRANSACTION, context, {
+      id: transaction.id,
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.deleteTransaction).toBe(true);
+    expect(await prisma.transaction.count()).toBe(0);
+  });
+
+  it("returns NOT_FOUND for a transaction the user does not have", async () => {
+    const context = await userWithTransactions(0);
+
+    const result = await run(DELETE_TRANSACTION, context, { id: "missing" });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("NOT_FOUND");
+  });
+});

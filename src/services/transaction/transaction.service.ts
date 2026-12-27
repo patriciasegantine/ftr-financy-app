@@ -111,4 +111,16 @@ export class TransactionService {
       throw error;
     }
   }
+
+  /** Throws NOT_FOUND when the transaction does not exist or belongs to another user. */
+  async delete(userId: string, id: string): Promise<void> {
+    try {
+      await prisma.transaction.delete({ where: { id, userId } });
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
+        throw transactionNotFound();
+      }
+      throw error;
+    }
+  }
 }

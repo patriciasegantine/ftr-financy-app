@@ -45,4 +45,13 @@ export class TransactionResolver {
   ): Promise<TransactionModel> {
     return this.transactionService.update(userId!, id, input);
   }
+
+  @Mutation(() => Boolean)
+  async deleteTransaction(
+    @Arg("id", () => ID) id: string,
+    @Ctx() { userId }: Context,
+  ): Promise<boolean> {
+    await this.transactionService.delete(userId!, id);
+    return true;
+  }
 }
