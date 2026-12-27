@@ -1,7 +1,7 @@
 import type {
   CategoryColor,
   CategoryIconName,
-} from "../categories/category.types";
+} from "../../categories/category.types";
 
 export interface Transaction {
   id: string;

@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { ConfirmDialog } from "../../components/confirm-dialog/confirm-dialog";
+import { ConfirmDialog } from "../../../components/confirm-dialog/confirm-dialog";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../components/dialog/dialog";
+} from "../../../components/dialog/dialog";
 import { CategoryForm } from "./category-form";
 import type { CategoryFormValues } from "./category-form-schema";
-import type { Category } from "./category.types";
+import type { Category } from "../../../categories/category.types";
 
 interface CategoryFormDialogProps {
   open: boolean;

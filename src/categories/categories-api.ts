@@ -1,6 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import type { CategoryFormValues } from "./category-form-schema";
-import type { Category } from "./category.types";
+import type { Category, CategoryInput } from "./category.types";
 
 export const CATEGORY_TITLE_IN_USE = "CATEGORY_TITLE_IN_USE";
 export const CATEGORY_IN_USE = "CATEGORY_IN_USE";
@@ -27,7 +26,7 @@ export const CATEGORIES: TypedDocumentNode<{ categories: Category[] }> = gql`
 
 export const CREATE_CATEGORY: TypedDocumentNode<
   { createCategory: Category },
-  { input: CategoryFormValues }
+  { input: CategoryInput }
 > = gql`
   mutation CreateCategory($input: CategoryInput!) {
     createCategory(input: $input) {
@@ -39,7 +38,7 @@ export const CREATE_CATEGORY: TypedDocumentNode<
 
 export const UPDATE_CATEGORY: TypedDocumentNode<
   { updateCategory: Category },
-  { id: string; input: CategoryFormValues }
+  { id: string; input: CategoryInput }
 > = gql`
   mutation UpdateCategory($id: ID!, $input: CategoryInput!) {
     updateCategory(id: $id, input: $input) {

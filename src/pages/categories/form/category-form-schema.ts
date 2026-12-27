@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { categoryColors, categoryIconNames } from "./category.types";
+import {
+  categoryColors,
+  categoryIconNames,
+} from "../../../categories/category.types";
 
 export const categoryFormSchema = z.object({
   title: z

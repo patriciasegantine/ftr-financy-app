@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "../../components/button/button";
-import { categoryIcons } from "../../components/category-icon/category-icons";
-import { DialogFooter } from "../../components/dialog/dialog";
-import { FormError } from "../../components/form-error/form-error";
-import { Input } from "../../components/input/input";
-import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
-import { CATEGORY_TITLE_IN_USE } from "./categories-api";
+import { Button } from "../../../components/button/button";
+import { categoryIcons } from "../../../components/category-icon/category-icons";
+import { DialogFooter } from "../../../components/dialog/dialog";
+import { FormError } from "../../../components/form-error/form-error";
+import { Input } from "../../../components/input/input";
+import { GENERIC_ERROR, isApiError } from "../../../lib/api-error";
+import { CATEGORY_TITLE_IN_USE } from "../../../categories/categories-api";
 import {
   categoryFormSchema,
   type CategoryFormValues,
@@ -19,7 +19,7 @@ import {
   type Category,
   type CategoryColor,
   type CategoryIconName,
-} from "./category.types";
+} from "../../../categories/category.types";
 
 const swatches: Record<CategoryColor, string> = {
   GREEN: "bg-green-base",

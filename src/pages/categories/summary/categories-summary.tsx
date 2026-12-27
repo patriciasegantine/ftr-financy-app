@@ -1,7 +1,7 @@
 import { ArrowUpDown, CircleDashed, Tag } from "lucide-react";
-import { CategoryIcon } from "../../components/category-icon/category-icon";
+import { CategoryIcon } from "../../../components/category-icon/category-icon";
 import { CategoryStatCard } from "./category-stat-card";
-import type { Category } from "./category.types";
+import type { Category } from "../../../categories/category.types";
 
 interface CategoriesSummaryProps {
   categories: Category[];

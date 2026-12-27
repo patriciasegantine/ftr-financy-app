@@ -1,5 +1,5 @@
 import { RotateCw } from "lucide-react";
-import { Button } from "../../components/button/button";
+import { Button } from "../../../components/button/button";
 
 interface CategoriesErrorProps {
   onRetry: () => void;

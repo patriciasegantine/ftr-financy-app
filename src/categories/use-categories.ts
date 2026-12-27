@@ -1,12 +1,12 @@
 import { useMutation, useQuery } from "@apollo/client/react";
-import { isApiError } from "../../lib/api-error";
+import { isApiError } from "../lib/api-error";
 import {
   CATEGORIES,
   CREATE_CATEGORY,
   DELETE_CATEGORY,
   UPDATE_CATEGORY,
 } from "./categories-api";
-import type { CategoryFormValues } from "./category-form-schema";
+import type { CategoryInput } from "./category.types";
 
 export function useCategories() {
   const { data, loading, refetch } = useQuery(CATEGORIES);
@@ -15,11 +15,11 @@ export function useCategories() {
   const [updateMutation] = useMutation(UPDATE_CATEGORY, options);
   const [deleteMutation] = useMutation(DELETE_CATEGORY, options);
 
-  async function createCategory(input: CategoryFormValues) {
+  async function createCategory(input: CategoryInput) {
     await createMutation({ variables: { input } });
   }
 
-  async function updateCategory(id: string, input: CategoryFormValues) {
+  async function updateCategory(id: string, input: CategoryInput) {
     await updateMutation({ variables: { id, input } });
   }
 

@@ -10,8 +10,8 @@ import {
   DialogTitle,
 } from "../../components/dialog/dialog";
 import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
-import { CATEGORY_IN_USE } from "./categories-api";
-import type { Category } from "./category.types";
+import { CATEGORY_IN_USE } from "../../categories/categories-api";
+import type { Category } from "../../categories/category.types";
 
 interface DeleteCategoryDialogProps {
   open: boolean;

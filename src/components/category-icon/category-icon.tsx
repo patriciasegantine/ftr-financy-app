@@ -2,7 +2,7 @@ import { categoryIcons } from "./category-icons";
 import type {
   CategoryColor,
   CategoryIconName,
-} from "../../pages/categories/category.types";
+} from "../../categories/category.types";
 
 const colors: Record<CategoryColor, { background: string; text: string }> = {
   GREEN: { background: "bg-green-light", text: "text-green-base" },

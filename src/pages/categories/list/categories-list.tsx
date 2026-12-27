@@ -1,5 +1,5 @@
 import { CategoryCard } from "./category-card";
-import type { Category } from "./category.types";
+import type { Category } from "../../../categories/category.types";
 
 interface CategoriesListProps {
   categories: Category[];

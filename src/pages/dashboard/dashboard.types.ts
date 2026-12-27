@@ -1,4 +1,4 @@
-import type { CategoryColor } from "../categories/category.types";
+import type { CategoryColor } from "../../categories/category.types";
 import type { Transaction } from "../transactions/transaction.types";
 
 export interface CategorySummary {

@@ -2,14 +2,14 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { PageHeader } from "../../components/page-header/page-header";
 import { Spinner } from "../../components/spinner/spinner";
-import { CategoriesList } from "./categories-list";
-import { CategoriesError } from "./categories-error";
-import { CategoriesSummary } from "./categories-summary";
-import { CategoryFormDialog } from "./category-form-dialog";
-import type { CategoryFormValues } from "./category-form-schema";
-import type { Category } from "./category.types";
+import { CategoriesList } from "./list/categories-list";
+import { CategoriesError } from "./list/categories-error";
+import { CategoriesSummary } from "./summary/categories-summary";
+import { CategoryFormDialog } from "./form/category-form-dialog";
+import type { CategoryFormValues } from "./form/category-form-schema";
+import type { Category } from "../../categories/category.types";
 import { DeleteCategoryDialog } from "./delete-category-dialog";
-import { useCategories } from "./use-categories";
+import { useCategories } from "../../categories/use-categories";
 
 export function CategoriesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);

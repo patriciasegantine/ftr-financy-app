@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CategoryColor } from "../../pages/categories/category.types";
+import type { CategoryColor } from "../../categories/category.types";
 
 // Full class names: Tailwind only finds the ones written out in the code.
 const colors: Record<CategoryColor | "GRAY", string> = {

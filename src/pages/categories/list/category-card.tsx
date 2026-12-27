@@ -1,8 +1,8 @@
 import { SquarePen, Trash } from "lucide-react";
-import { CategoryIcon } from "../../components/category-icon/category-icon";
-import { IconButton } from "../../components/icon-button/icon-button";
-import { Tag } from "../../components/tag/tag";
-import type { Category } from "./category.types";
+import { CategoryIcon } from "../../../components/category-icon/category-icon";
+import { IconButton } from "../../../components/icon-button/icon-button";
+import { Tag } from "../../../components/tag/tag";
+import type { Category } from "../../../categories/category.types";
 
 interface CategoryCardProps {
   category: Category;
