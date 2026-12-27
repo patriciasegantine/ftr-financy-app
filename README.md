@@ -25,13 +25,14 @@ In development.
 - [x] Database schema and first migration
 - [x] Sign up and log in with JWT
 - [x] Create, edit, delete and list categories
-- [ ] Create, edit, delete and list transactions
-- [ ] Restrict each user to their own data
+- [x] Create, edit, delete and list transactions
+- [x] Restrict each user to their own data
 
 Available now:
 
 - `signUp` and `login`, which return a token, and `me`, which returns the logged-in user.
 - `categories`, `createCategory`, `updateCategory` and `deleteCategory`, limited to the logged-in user's own categories.
+- `transactions` (paginated, most recent first), `createTransaction`, `updateTransaction` and `deleteTransaction`, limited to the logged-in user's own transactions.
 
 To identify the user, send the token in the `Authorization: Bearer <token>` header.
 
@@ -143,7 +144,8 @@ Each test sits next to the file it covers.
 - **Category** belongs to one user. A user cannot have two categories with the same title.
 - **Transaction** belongs to one user and one category, and is either `INCOME` or `EXPENSE`.
 
-Two decisions shape the model:
+Three decisions shape the model:
 
 - **Amounts are stored as integer cents.** `2590` means 25.90, which avoids floating-point rounding errors.
 - **A category in use cannot be deleted.** The database rejects it while the category still has transactions, so no history is lost by accident.
+- **Transaction dates are calendar days.** The API sends and receives `YYYY-MM-DD`, stored as midnight UTC, so a transaction never moves to another day because of a time zone.
