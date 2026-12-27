@@ -7,9 +7,14 @@ import type { Category } from "./category.types";
 interface CategoryCardProps {
   category: Category;
   onEdit: () => void;
+  onDelete: () => void;
 }
 
-export function CategoryCard({ category, onEdit }: CategoryCardProps) {
+export function CategoryCard({
+  category,
+  onEdit,
+  onDelete,
+}: CategoryCardProps) {
   const { title, description, icon, color, transactionCount } = category;
   const countLabel = `${transactionCount} ${transactionCount === 1 ? "transaction" : "transactions"}`;
 
@@ -18,8 +23,11 @@ export function CategoryCard({ category, onEdit }: CategoryCardProps) {
       <div className="flex items-start justify-between gap-3">
         <CategoryIcon icon={icon} color={color} />
         <div className="flex gap-2">
-          {/* Disabled until deleting is connected to the API. */}
-          <IconButton variant="danger" aria-label={`Delete ${title}`} disabled>
+          <IconButton
+            variant="danger"
+            aria-label={`Delete ${title}`}
+            onClick={onDelete}
+          >
             <Trash />
           </IconButton>
           <IconButton aria-label={`Edit ${title}`} onClick={onEdit}>
