@@ -1,4 +1,5 @@
-import { Field, GraphQLISODateTime, ID, Int, ObjectType } from "type-graphql";
+import { DateResolver } from "graphql-scalars";
+import { Field, ID, Int, ObjectType } from "type-graphql";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 import { TransactionType } from "../enums/transaction.enums.js";
 
@@ -30,7 +31,7 @@ export class TransactionModel {
   @Field(() => TransactionType)
   type!: TransactionType;
 
-  @Field(() => GraphQLISODateTime)
+  @Field(() => DateResolver)
   date!: Date;
 
   @Field(() => TransactionCategoryModel)
