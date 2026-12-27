@@ -211,3 +211,80 @@ describe("createTransaction", () => {
     expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
 });
+
+const UPDATE_TRANSACTION = `
+  mutation UpdateTransaction($id: ID!, $input: TransactionInput!) {
+    updateTransaction(id: $id, input: $input) {
+      id description amountInCents type date
+      category { title icon color }
+    }
+  }
+`;
+
+describe("updateTransaction", () => {
+  const input = {
+    description: "Dinner",
+    amountInCents: 4000,
+    type: "INCOME",
+    date: "2025-12-01",
+  };
+
+  async function userWithOneTransaction() {
+    const context = await userWithTransactions(1);
+    const transaction = await prisma.transaction.findFirstOrThrow({
+      where: { userId: context.userId! },
+    });
+    return { context, transaction };
+  }
+
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(
+      UPDATE_TRANSACTION,
+      { userId: null },
+      { id: "any", input: { ...input, categoryId: "any" } },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns the transaction with the new values", async () => {
+    const { context, transaction } = await userWithOneTransaction();
+
+    const result = await run(UPDATE_TRANSACTION, context, {
+      id: transaction.id,
+      input: { ...input, categoryId: transaction.categoryId },
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.updateTransaction).toEqual({
+      id: transaction.id,
+      description: "Dinner",
+      amountInCents: 4000,
+      type: "INCOME",
+      date: "2025-12-01",
+      category: { title: "Food", icon: "UTENSILS", color: "BLUE" },
+    });
+  });
+
+  it("returns NOT_FOUND for a transaction the user does not have", async () => {
+    const { context, transaction } = await userWithOneTransaction();
+
+    const result = await run(UPDATE_TRANSACTION, context, {
+      id: "missing",
+      input: { ...input, categoryId: transaction.categoryId },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("NOT_FOUND");
+  });
+
+  it("returns CATEGORY_NOT_FOUND for a category the user does not have", async () => {
+    const { context, transaction } = await userWithOneTransaction();
+
+    const result = await run(UPDATE_TRANSACTION, context, {
+      id: transaction.id,
+      input: { ...input, categoryId: "missing" },
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("CATEGORY_NOT_FOUND");
+  });
+});

@@ -18,9 +18,25 @@ const transactionFields = {
   category: { select: { title: true, icon: true, color: true } },
 } as const;
 
+function toTransactionData(userId: string, input: TransactionInput) {
+  return {
+    description: input.description.trim(),
+    amountInCents: input.amountInCents,
+    type: input.type,
+    date: input.date,
+    category: { connect: { id: input.categoryId, userId } },
+  };
+}
+
 function categoryNotFound(): GraphQLError {
   return new GraphQLError("category not found", {
     extensions: { code: "CATEGORY_NOT_FOUND" },
+  });
+}
+
+function transactionNotFound(): GraphQLError {
+  return new GraphQLError("transaction not found", {
+    extensions: { code: "NOT_FOUND" },
   });
 }
 
@@ -56,18 +72,41 @@ export class TransactionService {
     try {
       return await prisma.transaction.create({
         data: {
-          description: input.description.trim(),
-          amountInCents: input.amountInCents,
-          type: input.type,
-          date: input.date,
+          ...toTransactionData(userId, input),
           user: { connect: { id: userId } },
-          category: { connect: { id: input.categoryId, userId } },
         },
         select: transactionFields,
       });
     } catch (error) {
       if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
         throw categoryNotFound();
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Throws NOT_FOUND when the transaction does not exist or belongs to another user,
+   * and CATEGORY_NOT_FOUND when the category does not exist or belongs to another user.
+   */
+  async update(
+    userId: string,
+    id: string,
+    input: TransactionInput,
+  ): Promise<TransactionModel> {
+    try {
+      return await prisma.transaction.update({
+        where: { id, userId },
+        data: toTransactionData(userId, input),
+        select: transactionFields,
+      });
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
+        // Prisma gives the same error for a missing transaction and a missing category.
+        const transactionExists = await prisma.transaction.count({
+          where: { id, userId },
+        });
+        throw transactionExists ? categoryNotFound() : transactionNotFound();
       }
       throw error;
     }

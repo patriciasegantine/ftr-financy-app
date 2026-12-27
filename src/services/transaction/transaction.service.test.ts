@@ -198,3 +198,89 @@ describe("create", () => {
     ).rejects.toMatchObject({ extensions: { code: "CATEGORY_NOT_FOUND" } });
   });
 });
+
+describe("update", () => {
+  let transactionId: string;
+
+  const input = {
+    description: "  Dinner  ",
+    amountInCents: 4000,
+    type: TransactionType.INCOME,
+    date: new Date("2025-12-01"),
+  };
+
+  beforeEach(async () => {
+    await createTransaction(anaId, anaCategoryId, "Lunch", "2025-11-01");
+    ({ id: transactionId } = await prisma.transaction.findFirstOrThrow());
+  });
+
+  it("saves every field and returns the transaction with its new category", async () => {
+    const travel = await prisma.category.create({
+      data: {
+        title: "Travel",
+        titleKey: "travel",
+        icon: CategoryIcon.BAGGAGE_CLAIM,
+        color: CategoryColor.GREEN,
+        userId: anaId,
+      },
+    });
+
+    const updated = await transactionService.update(anaId, transactionId, {
+      ...input,
+      categoryId: travel.id,
+    });
+
+    expect(updated).toEqual({
+      id: transactionId,
+      description: "Dinner",
+      amountInCents: 4000,
+      type: TransactionType.INCOME,
+      date: new Date("2025-12-01T00:00:00.000Z"),
+      category: {
+        title: "Travel",
+        icon: CategoryIcon.BAGGAGE_CLAIM,
+        color: CategoryColor.GREEN,
+      },
+    });
+  });
+
+  it("returns NOT_FOUND for a transaction of another user and leaves it unchanged", async () => {
+    await expect(
+      transactionService.update(beaId, transactionId, {
+        ...input,
+        categoryId: beaCategoryId,
+      }),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+
+    const saved = await prisma.transaction.findUniqueOrThrow({
+      where: { id: transactionId },
+    });
+    expect(saved.description).toBe("Lunch");
+  });
+
+  it("returns NOT_FOUND for a transaction that does not exist", async () => {
+    await expect(
+      transactionService.update(anaId, "missing", {
+        ...input,
+        categoryId: anaCategoryId,
+      }),
+    ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+  });
+
+  it("returns CATEGORY_NOT_FOUND for a category of another user and leaves the transaction unchanged", async () => {
+    await expect(
+      transactionService.update(anaId, transactionId, {
+        ...input,
+        categoryId: beaCategoryId,
+      }),
+    ).rejects.toMatchObject({ extensions: { code: "CATEGORY_NOT_FOUND" } });
+
+    const saved = await prisma.transaction.findUniqueOrThrow({
+      where: { id: transactionId },
+    });
+    expect(saved).toMatchObject({
+      description: "Lunch",
+      categoryId: anaCategoryId,
+    });
+  });
+});

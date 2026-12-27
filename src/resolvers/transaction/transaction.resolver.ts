@@ -3,6 +3,7 @@ import {
   Args,
   Authorized,
   Ctx,
+  ID,
   Mutation,
   Query,
   Resolver,
@@ -34,5 +35,14 @@ export class TransactionResolver {
     @Ctx() { userId }: Context,
   ): Promise<TransactionModel> {
     return this.transactionService.create(userId!, input);
+  }
+
+  @Mutation(() => TransactionModel)
+  updateTransaction(
+    @Arg("id", () => ID) id: string,
+    @Arg("input", () => TransactionInput) input: TransactionInput,
+    @Ctx() { userId }: Context,
+  ): Promise<TransactionModel> {
+    return this.transactionService.update(userId!, id, input);
   }
 }
