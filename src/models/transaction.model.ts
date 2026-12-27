@@ -1,0 +1,38 @@
+import { Field, GraphQLISODateTime, ID, Int, ObjectType } from "type-graphql";
+import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
+import { TransactionType } from "../enums/transaction.enums.js";
+
+/** Only what the transactions list shows about the category. */
+@ObjectType("TransactionCategory")
+export class TransactionCategoryModel {
+  @Field(() => String)
+  title!: string;
+
+  @Field(() => CategoryIcon)
+  icon!: CategoryIcon;
+
+  @Field(() => CategoryColor)
+  color!: CategoryColor;
+}
+
+/** What the API exposes about a transaction. The owner's id is left out on purpose. */
+@ObjectType("Transaction")
+export class TransactionModel {
+  @Field(() => ID)
+  id!: string;
+
+  @Field(() => String)
+  description!: string;
+
+  @Field(() => Int)
+  amountInCents!: number;
+
+  @Field(() => TransactionType)
+  type!: TransactionType;
+
+  @Field(() => GraphQLISODateTime)
+  date!: Date;
+
+  @Field(() => TransactionCategoryModel)
+  category!: TransactionCategoryModel;
+}
