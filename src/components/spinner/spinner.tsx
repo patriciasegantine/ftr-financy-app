@@ -1,7 +1,6 @@
 import { LoaderCircle } from "lucide-react";
 
 interface SpinnerProps {
-  /** Read by screen readers in place of the animation. */
   label: string;
 }
 

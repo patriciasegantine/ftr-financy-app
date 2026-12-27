@@ -38,7 +38,7 @@ export function CategoryOptionGroup<T extends string>({
         {options.map((option) => (
           <label
             key={option}
-            className={`flex cursor-pointer items-center justify-center rounded-lg bg-white inset-ring inset-ring-gray-300 hover:bg-gray-100 has-checked:bg-gray-100 has-checked:inset-ring-brand-base has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-base ${optionClassName}`}
+            className={`flex cursor-pointer items-center justify-center rounded-lg bg-white inset-ring inset-ring-gray-300 hover:bg-gray-100 has-checked:bg-gray-100 has-checked:inset-ring-2 has-checked:inset-ring-brand-base has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-base ${optionClassName}`}
           >
             <input
               type="radio"
