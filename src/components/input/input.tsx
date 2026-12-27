@@ -1,41 +1,41 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from "react";
 
-export interface InputProps extends Omit<ComponentProps<'input'>, 'className'> {
-  label: string
-  /** For a label that is hidden on some screens, like "max-sm:sr-only". */
-  labelClassName?: string
-  icon?: ReactNode
-  endContent?: ReactNode
-  helper?: string
-  error?: string
+export interface InputProps extends Omit<ComponentProps<"input">, "className"> {
+  label: string;
+  labelClassName?: string;
+  icon?: ReactNode;
+  endContent?: ReactNode;
+  helper?: string;
+  error?: string;
 }
 
 export function Input({
   label,
-  labelClassName = '',
+  labelClassName = "",
   icon,
   endContent,
   helper,
   error,
   id,
   // The icon color depends on :placeholder-shown, which needs a placeholder.
-  placeholder = ' ',
+  placeholder = " ",
   ...props
 }: InputProps) {
-  const generatedId = useId()
-  const inputId = id ?? generatedId
-  const messageId = `${inputId}-message`
-  const message = error || helper
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const messageId = `${inputId}-message`;
+  const message = error || helper;
   // Keeps any description the caller adds, besides the helper or error.
   const describedBy =
-    [message && messageId, props['aria-describedby']].filter(Boolean).join(' ') ||
-    undefined
+    [message && messageId, props["aria-describedby"]]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className="group flex w-full flex-col gap-2">
       <label
         htmlFor={inputId}
-        className={`text-sm font-medium ${error ? 'text-danger' : 'text-gray-700 group-has-[input:focus]:text-brand-base'} ${labelClassName}`}
+        className={`text-sm font-medium ${error ? "text-danger" : "text-gray-700 group-has-[input:focus]:text-brand-base"} ${labelClassName}`}
       >
         {label}
       </label>
@@ -47,11 +47,11 @@ export function Input({
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`peer h-12 w-full rounded-lg bg-white text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? 'pl-10' : 'pl-3'} ${endContent ? 'pr-10' : 'pr-3'}`}
+          className={`peer h-12 w-full rounded-lg bg-white text-base text-gray-800 inset-ring inset-ring-gray-300 caret-brand-base outline-hidden placeholder:text-gray-400 disabled:opacity-50 ${icon ? "pl-10" : "pl-3"} ${endContent ? "pr-10" : "pr-3"}`}
         />
         {icon && (
           <span
-            className={`pointer-events-none absolute inset-y-0 left-3 flex items-center peer-disabled:opacity-50 [&_svg]:size-4 ${error ? 'text-danger' : 'text-gray-800 peer-placeholder-shown:text-gray-400 peer-focus:text-brand-base'}`}
+            className={`pointer-events-none absolute inset-y-0 left-3 flex items-center peer-disabled:opacity-50 [&_svg]:size-4 ${error ? "text-danger" : "text-gray-800 peer-placeholder-shown:text-gray-400 peer-focus:text-brand-base"}`}
           >
             {icon}
           </span>
@@ -64,10 +64,13 @@ export function Input({
       </div>
 
       {message && (
-        <p id={messageId} className="text-xs text-gray-500">
+        <p
+          id={messageId}
+          className={`text-xs ${error ? "text-red-base" : "text-gray-500"}`}
+        >
           {message}
         </p>
       )}
     </div>
-  )
+  );
 }

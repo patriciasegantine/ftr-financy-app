@@ -74,9 +74,14 @@ export function CategoryForm({
       await onSave(values);
     } catch (error) {
       if (isApiError(error, CATEGORY_TITLE_IN_USE)) {
-        setError("title", {
-          message: "A category with this title already exists",
-        });
+        setError(
+          "title",
+          {
+            message:
+              "You already have a category with this title. Choose another one.",
+          },
+          { shouldFocus: true },
+        );
       } else {
         setError("root.server", { message: GENERIC_ERROR });
       }
