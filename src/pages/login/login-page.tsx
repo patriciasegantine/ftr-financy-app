@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Mail, UserRoundPlus } from "lucide-react";
 import { useMutation } from "@apollo/client/react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import logo from "../../assets/logo.svg";
 import { Button } from "../../components/button/button";
@@ -10,6 +11,7 @@ import { Input } from "../../components/input/input";
 import { PasswordInput } from "../../components/password-input/password-input";
 import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
 import { useSession } from "../../auth/session";
+import { isSessionExpired } from "../../auth/session-expired";
 import { LOGIN } from "./login-mutation";
 import { loginSchema, type LoginFormValues } from "./login-schema";
 
@@ -29,10 +31,13 @@ export function LoginPage() {
 
   const [login] = useMutation(LOGIN);
   const session = useSession();
+  const [sessionExpired] = useState(isSessionExpired);
 
   async function onSubmit({ email, password, rememberMe }: LoginFormValues) {
     try {
-      const { data } = await login({ variables: { input: { email, password } } });
+      const { data } = await login({
+        variables: { input: { email, password } },
+      });
       if (data) await session.start(data.login.token, rememberMe);
     } catch (error) {
       setError("root.server", {
@@ -108,7 +113,14 @@ export function LoginPage() {
             </div>
 
             <div className="flex flex-col gap-4">
-              <FormError message={errors.root?.server?.message} />
+              <FormError
+                message={
+                  errors.root?.server?.message ??
+                  (sessionExpired
+                    ? "Your session expired. Please log in again."
+                    : undefined)
+                }
+              />
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Logging in…" : "Log in"}
               </Button>
