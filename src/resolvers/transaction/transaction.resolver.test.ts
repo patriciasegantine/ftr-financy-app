@@ -65,7 +65,7 @@ const TRANSACTIONS = `
     transactions(page: $page, pageSize: $pageSize) {
       items {
         id description amountInCents type date
-        category { title icon color }
+        category { id title icon color }
       }
       total page pageSize
     }
@@ -94,7 +94,12 @@ describe("transactions", () => {
           amountInCents: 8950,
           type: "EXPENSE",
           date: "2025-11-30",
-          category: { title: "Food", icon: "UTENSILS", color: "BLUE" },
+          category: {
+            id: expect.any(String),
+            title: "Food",
+            icon: "UTENSILS",
+            color: "BLUE",
+          },
         },
       ],
       total: 1,
@@ -133,7 +138,7 @@ const CREATE_TRANSACTION = `
   mutation CreateTransaction($input: TransactionInput!) {
     createTransaction(input: $input) {
       id description amountInCents type date
-      category { title icon color }
+      category { id title icon color }
     }
   }
 `;
@@ -181,7 +186,12 @@ describe("createTransaction", () => {
       amountInCents: 8950,
       type: "EXPENSE",
       date: "2025-11-30",
-      category: { title: "Food", icon: "UTENSILS", color: "BLUE" },
+      category: {
+        id: categoryId,
+        title: "Food",
+        icon: "UTENSILS",
+        color: "BLUE",
+      },
     });
   });
 
@@ -216,7 +226,7 @@ const UPDATE_TRANSACTION = `
   mutation UpdateTransaction($id: ID!, $input: TransactionInput!) {
     updateTransaction(id: $id, input: $input) {
       id description amountInCents type date
-      category { title icon color }
+      category { id title icon color }
     }
   }
 `;
@@ -262,7 +272,12 @@ describe("updateTransaction", () => {
       amountInCents: 4000,
       type: "INCOME",
       date: "2025-12-01",
-      category: { title: "Food", icon: "UTENSILS", color: "BLUE" },
+      category: {
+        id: transaction.categoryId,
+        title: "Food",
+        icon: "UTENSILS",
+        color: "BLUE",
+      },
     });
   });
 

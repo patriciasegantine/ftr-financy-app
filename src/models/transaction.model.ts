@@ -3,9 +3,12 @@ import { Field, ID, Int, ObjectType } from "type-graphql";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
 import { TransactionType } from "../enums/transaction.enums.js";
 
-/** Only what the transactions list shows about the category. */
+/** Only what the transactions list and the edit form need about the category. */
 @ObjectType("TransactionCategory")
 export class TransactionCategoryModel {
+  @Field(() => ID)
+  id!: string;
+
   @Field(() => String)
   title!: string;
 

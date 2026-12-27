@@ -15,7 +15,7 @@ const transactionFields = {
   amountInCents: true,
   type: true,
   date: true,
-  category: { select: { title: true, icon: true, color: true } },
+  category: { select: { id: true, title: true, icon: true, color: true } },
 } as const;
 
 function toTransactionData(userId: string, input: TransactionInput) {

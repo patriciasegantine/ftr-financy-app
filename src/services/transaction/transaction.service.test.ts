@@ -77,6 +77,7 @@ describe("list", () => {
     });
 
     expect(items[0]?.category).toEqual({
+      id: anaCategoryId,
       title: "Food",
       icon: CategoryIcon.UTENSILS,
       color: CategoryColor.BLUE,
@@ -174,6 +175,7 @@ describe("create", () => {
       type: TransactionType.EXPENSE,
       date: new Date("2025-11-30T00:00:00.000Z"),
       category: {
+        id: anaCategoryId,
         title: "Food",
         icon: CategoryIcon.UTENSILS,
         color: CategoryColor.BLUE,
@@ -237,6 +239,7 @@ describe("update", () => {
       type: TransactionType.INCOME,
       date: new Date("2025-12-01T00:00:00.000Z"),
       category: {
+        id: travel.id,
         title: "Travel",
         icon: CategoryIcon.BAGGAGE_CLAIM,
         color: CategoryColor.GREEN,
