@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { PaginationButton } from "../../components/pagination-button/pagination-button";
+import { PaginationButton } from "../../../components/pagination-button/pagination-button";
 
 interface TransactionsPaginationProps {
   page: number;
@@ -7,7 +7,6 @@ interface TransactionsPaginationProps {
   total: number;
 }
 
-// Layout only: the buttons are disabled until the API supports pagination.
 export function TransactionsPagination({
   page,
   pageSize,

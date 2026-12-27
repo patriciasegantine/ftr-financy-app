@@ -1,8 +1,8 @@
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
-import { Button } from "../../components/button/button";
-import { Input } from "../../components/input/input";
-import type { PageAction } from "../../components/page-header/page-header";
+import { Button } from "../../../components/button/button";
+import { Input } from "../../../components/input/input";
+import type { PageAction } from "../../../components/page-header/page-header";
 import { useIsStuck } from "./use-is-stuck";
 
 const MORE_FILTERS_ID = "more-filters";
@@ -11,7 +11,6 @@ interface TransactionsFiltersProps {
   action?: PageAction;
 }
 
-// Layout only: the filters are disabled until the API supports them.
 export function TransactionsFilters({ action }: TransactionsFiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { markerRef, isStuck } = useIsStuck();

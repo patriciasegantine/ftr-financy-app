@@ -1,12 +1,11 @@
 import { Plus } from "lucide-react";
 import { PageHeader } from "../../components/page-header/page-header";
-import { TransactionsFilters } from "./transactions-filters";
-import { TransactionsTable } from "./transactions-table";
-import { TransactionsPagination } from "./transactions-pagination";
+import { TransactionsFilters } from "./filters/transactions-filters";
+import { TransactionsTable } from "./list/transactions-table";
+import { TransactionsPagination } from "./list/transactions-pagination";
 import { paginationMock, transactionsMock } from "./transactions-mock";
 
 export function TransactionsPage() {
-  // Disabled until the transaction form is built.
   const newTransaction = {
     label: "New transaction",
     icon: <Plus />,

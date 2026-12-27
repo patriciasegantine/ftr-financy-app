@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { CircleArrowDown, CircleArrowUp, SquarePen, Trash } from "lucide-react";
-import { CategoryIcon } from "../../components/category-icon/category-icon";
-import { IconButton } from "../../components/icon-button/icon-button";
-import { Tag } from "../../components/tag/tag";
-import { TransactionType } from "../../components/transaction-type/transaction-type";
-import { formatDate } from "../../lib/format/date";
-import { formatMoney } from "../../lib/format/money";
-import type { Transaction } from "./transaction.types";
+import { CategoryIcon } from "../../../components/category-icon/category-icon";
+import { IconButton } from "../../../components/icon-button/icon-button";
+import { Tag } from "../../../components/tag/tag";
+import { TransactionType } from "../../../components/transaction-type/transaction-type";
+import { formatDate } from "../../../lib/format/date";
+import { formatMoney } from "../../../lib/format/money";
+import type { Transaction } from "../../../transactions/transaction.types";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -106,7 +106,6 @@ function ListItem({ transaction }: RowProps) {
               {formatDate(date)}
             </p>
           </div>
-          {/* The arrow takes the place of the type column, which does not fit. */}
           <p className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-gray-800">
             <Amount type={type} amountInCents={amountInCents} />
             {type === "INCOME" ? (
@@ -144,7 +143,6 @@ function Amount({
 }
 
 function Actions({ description }: { description: string }) {
-  // Disabled until the transaction form and the API are ready.
   return (
     <div className="flex justify-end gap-2">
       <IconButton

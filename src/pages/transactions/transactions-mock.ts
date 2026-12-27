@@ -1,4 +1,4 @@
-import type { Transaction } from "./transaction.types";
+import type { Transaction } from "../../transactions/transaction.types";
 
 // Sample data, until the API provides transactions.
 // Field names and values follow the API, so the screen changes little later.
