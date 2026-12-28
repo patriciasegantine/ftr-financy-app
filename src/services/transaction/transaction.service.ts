@@ -1,4 +1,6 @@
 import { GraphQLError } from "graphql";
+import { TransactionType } from "../../enums/transaction.enums.js";
+import type { TransactionSummaryArgs } from "../../inputs/transaction-summary.args.js";
 import type { TransactionInput } from "../../inputs/transaction.input.js";
 import type { TransactionsArgs } from "../../inputs/transactions.args.js";
 import { prisma } from "../../lib/prisma.js";
@@ -7,6 +9,7 @@ import {
   PrismaErrorCode,
 } from "../../lib/prisma-errors/prisma-errors.js";
 import type { TransactionPageModel } from "../../models/transaction-page.model.js";
+import type { TransactionSummaryModel } from "../../models/transaction-summary.model.js";
 import type { TransactionModel } from "../../models/transaction.model.js";
 
 const transactionFields = {
@@ -26,6 +29,22 @@ function toTransactionData(userId: string, input: TransactionInput) {
     date: input.date,
     category: { connect: { id: input.categoryId, userId } },
   };
+}
+
+// Dates are stored as midnight UTC, so [first day, first day of next month) holds the whole month.
+function monthRange(month: string): { gte: Date; lt: Date } {
+  const [year, monthNumber] = month.split("-").map(Number) as [number, number];
+  return {
+    gte: new Date(Date.UTC(year, monthNumber - 1, 1)),
+    lt: new Date(Date.UTC(year, monthNumber, 1)),
+  };
+}
+
+function totalOf(
+  groups: { type: TransactionType; _sum: { amountInCents: number | null } }[],
+  type: TransactionType,
+): number {
+  return groups.find((group) => group.type === type)?._sum.amountInCents ?? 0;
 }
 
 function categoryNotFound(): GraphQLError {
@@ -122,5 +141,35 @@ export class TransactionService {
       }
       throw error;
     }
+  }
+
+  /** The balance of all the user's transactions, and the income and expenses of one month. */
+  async summary(
+    userId: string,
+    { month }: TransactionSummaryArgs,
+  ): Promise<TransactionSummaryModel> {
+    // One database transaction, so both totals see the same rows.
+    const [allTime, inMonth] = await prisma.$transaction([
+      prisma.transaction.groupBy({
+        by: ["type"],
+        where: { userId },
+        orderBy: { type: "asc" },
+        _sum: { amountInCents: true },
+      }),
+      prisma.transaction.groupBy({
+        by: ["type"],
+        where: { userId, date: monthRange(month) },
+        orderBy: { type: "asc" },
+        _sum: { amountInCents: true },
+      }),
+    ]);
+
+    return {
+      balanceInCents:
+        totalOf(allTime, TransactionType.INCOME) -
+        totalOf(allTime, TransactionType.EXPENSE),
+      monthIncomeInCents: totalOf(inMonth, TransactionType.INCOME),
+      monthExpensesInCents: totalOf(inMonth, TransactionType.EXPENSE),
+    };
   }
 }
