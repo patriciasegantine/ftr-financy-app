@@ -1,6 +1,10 @@
 import { CircleArrowDown, CircleArrowUp, Wallet } from "lucide-react";
+import { useState } from "react";
 import { LoadError } from "../../components/load-error/load-error";
 import { Spinner } from "../../components/spinner/spinner";
+import { TransactionFormDialog } from "../../transactions/form/transaction-form-dialog";
+import type { TransactionFormValues } from "../../transactions/form/transaction-form-schema";
+import { useTransactionMutations } from "../../transactions/use-transaction-mutations";
 import { CategoriesSummary } from "./categories-summary";
 import { RecentTransactions } from "./recent-transactions";
 import { SummaryCard } from "./summary-card";
@@ -8,6 +12,13 @@ import { useDashboard } from "./use-dashboard";
 
 export function DashboardPage() {
   const { dashboard, error, refetch } = useDashboard();
+  const { createTransaction } = useTransactionMutations();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  async function saveTransaction({ amount, ...values }: TransactionFormValues) {
+    await createTransaction({ ...values, amountInCents: amount });
+    setIsFormOpen(false);
+  }
 
   if (error) {
     return (
@@ -53,10 +64,17 @@ export function DashboardPage() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
         <RecentTransactions
           transactions={transactions.items}
+          onNewTransaction={() => setIsFormOpen(true)}
           className="lg:col-span-2"
         />
         <CategoriesSummary categories={categorySummaries} />
       </div>
+
+      <TransactionFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        onSave={saveTransaction}
+      />
     </>
   );
 }

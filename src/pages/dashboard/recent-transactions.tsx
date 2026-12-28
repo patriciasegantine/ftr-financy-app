@@ -8,11 +8,13 @@ import { DashboardPanel } from "./dashboard-panel";
 
 interface RecentTransactionsProps {
   transactions: Transaction[];
+  onNewTransaction: () => void;
   className?: string;
 }
 
 export function RecentTransactions({
   transactions,
+  onNewTransaction,
   className,
 }: RecentTransactionsProps) {
   return (
@@ -36,8 +38,8 @@ export function RecentTransactions({
 
       <button
         type="button"
-        disabled
-        className="flex w-full items-center justify-center gap-1 py-5 text-sm font-medium text-brand-base disabled:opacity-50"
+        onClick={onNewTransaction}
+        className="flex w-full cursor-pointer items-center justify-center gap-1 py-5 text-sm font-medium text-brand-base underline-offset-4 hover:underline"
       >
         <Plus className="size-5" />
         New transaction
