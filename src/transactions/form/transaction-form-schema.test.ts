@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatAmount,
   fromCents,
   toCents,
   transactionFormSchema,
@@ -92,7 +93,22 @@ describe("cents", () => {
   it("converts both ways", () => {
     expect(toCents("0.29")).toBe(29);
     expect(fromCents(29)).toBe("0.29");
-    expect(fromCents(123456)).toBe("1234.56");
+    expect(fromCents(123456)).toBe("1,234.56");
     expect(fromCents(500)).toBe("5.00");
+  });
+});
+
+describe("formatAmount", () => {
+  it.each([
+    ["", ""],
+    ["0", ""],
+    ["1", "0.01"],
+    ["125", "1.25"],
+    ["0.012", "0.12"],
+    ["1000000", "10,000.00"],
+    ["10,000.000", "100,000.00"],
+    ["£1,234.56", "1,234.56"],
+  ])("formats %j as %j", (text, amount) => {
+    expect(formatAmount(text)).toBe(amount);
   });
 });

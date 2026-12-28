@@ -1,5 +1,5 @@
-import { FormDialog } from "../../../components/form-dialog/form-dialog";
-import type { Transaction } from "../../../transactions/transaction.types";
+import { FormDialog } from "../../components/form-dialog/form-dialog";
+import type { Transaction } from "../transaction.types";
 import { TransactionForm } from "./transaction-form";
 import type { TransactionFormValues } from "./transaction-form-schema";
 

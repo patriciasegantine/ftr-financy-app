@@ -1,16 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../../../components/button/button";
-import { DialogFooter } from "../../../components/dialog/dialog";
-import { FormError } from "../../../components/form-error/form-error";
-import { Input } from "../../../components/input/input";
-import { Select } from "../../../components/select/select";
-import { GENERIC_ERROR, isApiError } from "../../../lib/api-error";
-import { useCategories } from "../../../categories/use-categories";
-import { CATEGORY_NOT_FOUND } from "../../../transactions/transactions-api";
-import type { Transaction } from "../../../transactions/transaction.types";
+import { Button } from "../../components/button/button";
+import { DialogFooter } from "../../components/dialog/dialog";
+import { FormError } from "../../components/form-error/form-error";
+import { Input } from "../../components/input/input";
+import { Select } from "../../components/select/select";
+import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
+import { useCategories } from "../../categories/use-categories";
+import { CATEGORY_NOT_FOUND } from "../transactions-api";
+import type { Transaction } from "../transaction.types";
 import {
+  formatAmount,
   fromCents,
   transactionFormSchema,
   type TransactionFormInput,
@@ -102,13 +103,23 @@ export function TransactionForm({
             error={errors.date?.message}
             {...register("date", { onChange: () => clearErrors("date") })}
           />
-          <Input
-            label="Amount"
-            placeholder="0.00"
-            inputMode="decimal"
-            icon={<span className="text-base">£</span>}
-            error={errors.amount?.message}
-            {...register("amount", { onChange: () => clearErrors("amount") })}
+          <Controller
+            control={control}
+            name="amount"
+            render={({ field }) => (
+              <Input
+                label="Amount"
+                placeholder="0.00"
+                inputMode="numeric"
+                icon={<span className="text-base">£</span>}
+                error={errors.amount?.message}
+                {...field}
+                onChange={(event) => {
+                  field.onChange(formatAmount(event.target.value));
+                  clearErrors("amount");
+                }}
+              />
+            )}
           />
         </div>
 

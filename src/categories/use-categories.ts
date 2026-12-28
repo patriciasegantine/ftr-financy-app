@@ -14,9 +14,11 @@ export function useCategories() {
   const [createMutation] = useMutation(CREATE_CATEGORY, options);
   const [updateMutation] = useMutation(UPDATE_CATEGORY, {
     ...options,
-    // Transactions keep their own copy of the category, so their pages are dropped.
+    // Transactions and the category totals keep their own copy of the category,
+    // so they are dropped.
     update: (cache) => {
       cache.evict({ id: "ROOT_QUERY", fieldName: "transactions" });
+      cache.evict({ id: "ROOT_QUERY", fieldName: "categorySummaries" });
       cache.gc();
     },
   });

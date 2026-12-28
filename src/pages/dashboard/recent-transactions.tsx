@@ -8,11 +8,13 @@ import { DashboardPanel } from "./dashboard-panel";
 
 interface RecentTransactionsProps {
   transactions: Transaction[];
+  onNewTransaction: () => void;
   className?: string;
 }
 
 export function RecentTransactions({
   transactions,
+  onNewTransaction,
   className,
 }: RecentTransactionsProps) {
   return (
@@ -22,16 +24,22 @@ export function RecentTransactions({
       linkText="View all"
       className={className}
     >
-      <ul>
-        {transactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} />
-        ))}
-      </ul>
+      {transactions.length === 0 ? (
+        <p className="border-b border-gray-200 px-6 py-8 text-center text-sm text-gray-600">
+          No transactions yet
+        </p>
+      ) : (
+        <ul>
+          {transactions.map((transaction) => (
+            <TransactionRow key={transaction.id} transaction={transaction} />
+          ))}
+        </ul>
+      )}
 
       <button
         type="button"
-        disabled
-        className="flex w-full items-center justify-center gap-1 py-5 text-sm font-medium text-brand-base disabled:opacity-50"
+        onClick={onNewTransaction}
+        className="flex w-full cursor-pointer items-center justify-center gap-1 py-5 text-sm font-medium text-brand-base underline-offset-4 hover:underline"
       >
         <Plus className="size-5" />
         New transaction
