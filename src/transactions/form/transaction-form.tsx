@@ -11,6 +11,7 @@ import { useCategories } from "../../categories/use-categories";
 import { CATEGORY_NOT_FOUND } from "../transactions-api";
 import type { Transaction } from "../transaction.types";
 import {
+  formatAmount,
   fromCents,
   transactionFormSchema,
   type TransactionFormInput,
@@ -102,13 +103,23 @@ export function TransactionForm({
             error={errors.date?.message}
             {...register("date", { onChange: () => clearErrors("date") })}
           />
-          <Input
-            label="Amount"
-            placeholder="0.00"
-            inputMode="decimal"
-            icon={<span className="text-base">£</span>}
-            error={errors.amount?.message}
-            {...register("amount", { onChange: () => clearErrors("amount") })}
+          <Controller
+            control={control}
+            name="amount"
+            render={({ field }) => (
+              <Input
+                label="Amount"
+                placeholder="0.00"
+                inputMode="numeric"
+                icon={<span className="text-base">£</span>}
+                error={errors.amount?.message}
+                {...field}
+                onChange={(event) => {
+                  field.onChange(formatAmount(event.target.value));
+                  clearErrors("amount");
+                }}
+              />
+            )}
           />
         </div>
 

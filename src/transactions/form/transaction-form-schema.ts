@@ -11,9 +11,17 @@ export function toCents(amount: string) {
   return Number(pounds) * 100 + Number(pence.padEnd(2, "0"));
 }
 
+const poundsFormat = new Intl.NumberFormat("en-GB");
+
 export function fromCents(amountInCents: number) {
   const pence = String(amountInCents % 100).padStart(2, "0");
-  return `${Math.floor(amountInCents / 100)}.${pence}`;
+  return `${poundsFormat.format(Math.floor(amountInCents / 100))}.${pence}`;
+}
+
+// Digits fill the amount from the pence, so there is no decimal key to get wrong.
+export function formatAmount(text: string) {
+  const amountInCents = Number(text.replace(/\D/g, ""));
+  return amountInCents ? fromCents(amountInCents) : "";
 }
 
 export const transactionFormSchema = z.object({
