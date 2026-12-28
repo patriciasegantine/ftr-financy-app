@@ -1,12 +1,4 @@
-import { useState } from "react";
-import { ConfirmDialog } from "../../../components/confirm-dialog/confirm-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../../../components/dialog/dialog";
+import { FormDialog } from "../../../components/form-dialog/form-dialog";
 import { CategoryForm } from "./category-form";
 import type { CategoryFormValues } from "./category-form-schema";
 import type { Category } from "../../../categories/category.types";
@@ -24,51 +16,21 @@ export function CategoryFormDialog({
   category,
   onSave,
 }: CategoryFormDialogProps) {
-  const [isDirty, setIsDirty] = useState(false);
-  const [isDiscardOpen, setIsDiscardOpen] = useState(false);
-
-  function handleOpenChange(next: boolean) {
-    if (!next && isDirty) {
-      setIsDiscardOpen(true);
-      return;
-    }
-    onOpenChange(next);
-  }
-
-  function discardChanges() {
-    setIsDiscardOpen(false);
-    setIsDirty(false);
-    onOpenChange(false);
-  }
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {category ? "Edit category" : "New category"}
-          </DialogTitle>
-          <DialogDescription>
-            Organize your transactions with categories
-          </DialogDescription>
-        </DialogHeader>
-
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={category ? "Edit category" : "New category"}
+      description="Organize your transactions with categories"
+      discardDescription="The changes you made to this category will be lost."
+    >
+      {(onDirtyChange) => (
         <CategoryForm
           category={category}
           onSave={onSave}
-          onDirtyChange={setIsDirty}
+          onDirtyChange={onDirtyChange}
         />
-      </DialogContent>
-
-      <ConfirmDialog
-        open={isDiscardOpen}
-        onOpenChange={setIsDiscardOpen}
-        title="Discard changes?"
-        description="The changes you made to this category will be lost."
-        confirmLabel="Discard"
-        cancelLabel="Keep editing"
-        onConfirm={discardChanges}
-      />
-    </Dialog>
+      )}
+    </FormDialog>
   );
 }

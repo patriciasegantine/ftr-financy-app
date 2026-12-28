@@ -1,9 +1,9 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { LoadError } from "../../components/load-error/load-error";
 import { PageHeader } from "../../components/page-header/page-header";
 import { Spinner } from "../../components/spinner/spinner";
 import { CategoriesList } from "./list/categories-list";
-import { CategoriesError } from "./list/categories-error";
 import { CategoriesSummary } from "./summary/categories-summary";
 import { CategoryFormDialog } from "./form/category-form-dialog";
 import type { CategoryFormValues } from "./form/category-form-schema";
@@ -70,7 +70,12 @@ export function CategoriesPage() {
           <Spinner label="Loading categories" />
         </div>
       ) : !categories ? (
-        <CategoriesError onRetry={() => refetch()} />
+        <div className="lg:mt-6">
+          <LoadError
+            title="We couldn't load your categories"
+            onRetry={() => refetch()}
+          />
+        </div>
       ) : (
         <>
           <CategoriesSummary categories={categories} />

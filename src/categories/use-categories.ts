@@ -12,7 +12,14 @@ export function useCategories() {
   const { data, loading, refetch } = useQuery(CATEGORIES);
   const options = { refetchQueries: [CATEGORIES] };
   const [createMutation] = useMutation(CREATE_CATEGORY, options);
-  const [updateMutation] = useMutation(UPDATE_CATEGORY, options);
+  const [updateMutation] = useMutation(UPDATE_CATEGORY, {
+    ...options,
+    // Transactions keep their own copy of the category, so their pages are dropped.
+    update: (cache) => {
+      cache.evict({ id: "ROOT_QUERY", fieldName: "transactions" });
+      cache.gc();
+    },
+  });
   const [deleteMutation] = useMutation(DELETE_CATEGORY, options);
 
   async function createCategory(input: CategoryInput) {

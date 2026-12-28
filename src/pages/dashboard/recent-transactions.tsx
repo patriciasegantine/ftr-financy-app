@@ -3,7 +3,7 @@ import { CategoryIcon } from "../../components/category-icon/category-icon";
 import { Tag } from "../../components/tag/tag";
 import { formatDate } from "../../lib/format/date";
 import { formatMoney } from "../../lib/format/money";
-import type { Transaction } from "../transactions/transaction.types";
+import type { Transaction } from "../../transactions/transaction.types";
 import { DashboardPanel } from "./dashboard-panel";
 
 interface RecentTransactionsProps {
@@ -28,7 +28,6 @@ export function RecentTransactions({
         ))}
       </ul>
 
-      {/* Disabled until the transaction form is built. */}
       <button
         type="button"
         disabled
@@ -49,10 +48,6 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
     <li className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
       <CategoryIcon icon={category.icon} color={category.color} />
 
-      {/*
-        Phones: description and amount on the first line, date and tag below.
-        Wider screens: the tag and the amount become columns of their own.
-      */}
       <div className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 sm:grid-cols-[1fr_10rem_8rem] sm:gap-x-0">
         <p className="min-w-0 font-medium wrap-anywhere text-gray-800">
           {description}

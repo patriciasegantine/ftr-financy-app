@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { CircleArrowDown, CircleArrowUp, SquarePen, Trash } from "lucide-react";
-import { CategoryIcon } from "../../components/category-icon/category-icon";
-import { IconButton } from "../../components/icon-button/icon-button";
-import { Tag } from "../../components/tag/tag";
-import { TransactionType } from "../../components/transaction-type/transaction-type";
-import { formatDate } from "../../lib/format/date";
-import { formatMoney } from "../../lib/format/money";
-import type { Transaction } from "./transaction.types";
+import { CategoryIcon } from "../../../components/category-icon/category-icon";
+import { IconButton } from "../../../components/icon-button/icon-button";
+import { Tag } from "../../../components/tag/tag";
+import { TransactionType } from "../../../components/transaction-type/transaction-type";
+import { formatDate } from "../../../lib/format/date";
+import { formatMoney } from "../../../lib/format/money";
+import type { Transaction } from "../../../transactions/transaction.types";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
   footer?: ReactNode;
+  onEdit: (transaction: Transaction) => void;
+  onDelete: (transaction: Transaction) => void;
 }
 
 /*
@@ -21,6 +23,8 @@ interface TransactionsTableProps {
 export function TransactionsTable({
   transactions,
   footer,
+  onEdit,
+  onDelete,
 }: TransactionsTableProps) {
   return (
     <section className="rounded-xl border border-gray-200 bg-white">
@@ -39,14 +43,24 @@ export function TransactionsTable({
         </thead>
         <tbody>
           {transactions.map((transaction) => (
-            <TableRow key={transaction.id} transaction={transaction} />
+            <TableRow
+              key={transaction.id}
+              transaction={transaction}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
           ))}
         </tbody>
       </table>
 
       <ul className="lg:hidden">
         {transactions.map((transaction) => (
-          <ListItem key={transaction.id} transaction={transaction} />
+          <ListItem
+            key={transaction.id}
+            transaction={transaction}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         ))}
       </ul>
 
@@ -57,9 +71,11 @@ export function TransactionsTable({
 
 interface RowProps {
   transaction: Transaction;
+  onEdit: (transaction: Transaction) => void;
+  onDelete: (transaction: Transaction) => void;
 }
 
-function TableRow({ transaction }: RowProps) {
+function TableRow({ transaction, onEdit, onDelete }: RowProps) {
   const { description, date, type, amountInCents, category } = transaction;
 
   return (
@@ -83,13 +99,17 @@ function TableRow({ transaction }: RowProps) {
         <Amount type={type} amountInCents={amountInCents} />
       </td>
       <td className="px-6 py-4">
-        <Actions description={description} />
+        <Actions
+          transaction={transaction}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       </td>
     </tr>
   );
 }
 
-function ListItem({ transaction }: RowProps) {
+function ListItem({ transaction, onEdit, onDelete }: RowProps) {
   const { description, date, type, amountInCents, category } = transaction;
 
   return (
@@ -106,7 +126,6 @@ function ListItem({ transaction }: RowProps) {
               {formatDate(date)}
             </p>
           </div>
-          {/* The arrow takes the place of the type column, which does not fit. */}
           <p className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-gray-800">
             <Amount type={type} amountInCents={amountInCents} />
             {type === "INCOME" ? (
@@ -125,7 +144,11 @@ function ListItem({ transaction }: RowProps) {
 
         <div className="flex items-center justify-between gap-3">
           <Tag color={category.color}>{category.title}</Tag>
-          <Actions description={description} />
+          <Actions
+            transaction={transaction}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         </div>
       </div>
     </li>
@@ -143,18 +166,22 @@ function Amount({
   );
 }
 
-function Actions({ description }: { description: string }) {
-  // Disabled until the transaction form and the API are ready.
+function Actions({ transaction, onEdit, onDelete }: RowProps) {
+  const { description } = transaction;
+
   return (
     <div className="flex justify-end gap-2">
       <IconButton
         variant="danger"
         aria-label={`Delete ${description}`}
-        disabled
+        onClick={() => onDelete(transaction)}
       >
         <Trash />
       </IconButton>
-      <IconButton aria-label={`Edit ${description}`} disabled>
+      <IconButton
+        aria-label={`Edit ${description}`}
+        onClick={() => onEdit(transaction)}
+      >
         <SquarePen />
       </IconButton>
     </div>

@@ -13,7 +13,12 @@ export const dashboardMock: DashboardData = {
       amountInCents: 425000,
       type: "INCOME",
       date: "2025-12-01T00:00:00.000Z",
-      category: { title: "Income", icon: "BRIEFCASE_BUSINESS", color: "GREEN" },
+      category: {
+        id: "c1",
+        title: "Income",
+        icon: "BRIEFCASE_BUSINESS",
+        color: "GREEN",
+      },
     },
     {
       id: "2",
@@ -21,7 +26,7 @@ export const dashboardMock: DashboardData = {
       amountInCents: 8950,
       type: "EXPENSE",
       date: "2025-11-30T00:00:00.000Z",
-      category: { title: "Food", icon: "UTENSILS", color: "BLUE" },
+      category: { id: "c2", title: "Food", icon: "UTENSILS", color: "BLUE" },
     },
     {
       id: "3",
@@ -29,7 +34,12 @@ export const dashboardMock: DashboardData = {
       amountInCents: 10000,
       type: "EXPENSE",
       date: "2025-11-29T00:00:00.000Z",
-      category: { title: "Transport", icon: "CAR_FRONT", color: "PURPLE" },
+      category: {
+        id: "c3",
+        title: "Transport",
+        icon: "CAR_FRONT",
+        color: "PURPLE",
+      },
     },
     {
       id: "4",
@@ -37,7 +47,12 @@ export const dashboardMock: DashboardData = {
       amountInCents: 15680,
       type: "EXPENSE",
       date: "2025-11-28T00:00:00.000Z",
-      category: { title: "Groceries", icon: "SHOPPING_CART", color: "ORANGE" },
+      category: {
+        id: "c4",
+        title: "Groceries",
+        icon: "SHOPPING_CART",
+        color: "ORANGE",
+      },
     },
     {
       id: "5",
@@ -45,7 +60,12 @@ export const dashboardMock: DashboardData = {
       amountInCents: 34025,
       type: "INCOME",
       date: "2025-11-26T00:00:00.000Z",
-      category: { title: "Investment", icon: "PIGGY_BANK", color: "GREEN" },
+      category: {
+        id: "c5",
+        title: "Investment",
+        icon: "PIGGY_BANK",
+        color: "GREEN",
+      },
     },
   ],
   categories: [
