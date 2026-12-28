@@ -1,5 +1,7 @@
 import { GraphQLError } from "graphql";
 import { TransactionType } from "../../enums/transaction.enums.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+import type { TransactionFilterInput } from "../../inputs/transaction-filter.input.js";
 import type { TransactionSummaryArgs } from "../../inputs/transaction-summary.args.js";
 import type { TransactionInput } from "../../inputs/transaction.input.js";
 import type { TransactionsArgs } from "../../inputs/transactions.args.js";
@@ -40,6 +42,21 @@ function monthRange(month: string): { gte: Date; lt: Date } {
   };
 }
 
+// GraphQL sends null for a field left out on purpose; Prisma ignores only undefined.
+function toWhere(
+  userId: string,
+  filter?: TransactionFilterInput | null,
+): Prisma.TransactionWhereInput {
+  const search = filter?.search?.trim();
+  return {
+    userId,
+    description: search ? { contains: search } : undefined,
+    type: filter?.type ?? undefined,
+    categoryId: filter?.categoryId ?? undefined,
+    date: filter?.month ? monthRange(filter.month) : undefined,
+  };
+}
+
 function totalOf(
   groups: { type: TransactionType; _sum: { amountInCents: number | null } }[],
   type: TransactionType,
@@ -60,12 +77,12 @@ function transactionNotFound(): GraphQLError {
 }
 
 export class TransactionService {
-  /** One page of the user's transactions, the most recent first. */
+  /** One page of the user's transactions that match the filter, the most recent first. */
   async list(
     userId: string,
-    { page, pageSize }: TransactionsArgs,
+    { page, pageSize, filter }: TransactionsArgs,
   ): Promise<TransactionPageModel> {
-    const where = { userId };
+    const where = toWhere(userId, filter);
 
     // One database transaction, so the page and the total see the same rows.
     const [items, total] = await prisma.$transaction([

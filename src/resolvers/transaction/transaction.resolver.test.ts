@@ -154,6 +154,54 @@ async function userWithCategory(): Promise<{
   return { context, categoryId: category.id };
 }
 
+const FILTERED_TRANSACTIONS = `
+  query Transactions($filter: TransactionFilterInput) {
+    transactions(filter: $filter) {
+      items { description }
+      total
+    }
+  }
+`;
+
+describe("transactions with a filter", () => {
+  it("returns only the matching transactions", async () => {
+    const context = await userWithTransactions(2);
+
+    const result = await run(FILTERED_TRANSACTIONS, context, {
+      filter: { search: "lunch 1", type: "EXPENSE", month: "2025-11" },
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.transactions).toEqual({
+      items: [{ description: "Lunch 1" }],
+      total: 1,
+    });
+  });
+
+  it.each(["2025-13", "2025-1", "11-2025"])(
+    "rejects the month %j",
+    async (month) => {
+      const result = await run(
+        FILTERED_TRANSACTIONS,
+        await userWithTransactions(0),
+        { filter: { month } },
+      );
+
+      expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    },
+  );
+
+  it("rejects a search longer than 100 characters", async () => {
+    const result = await run(
+      FILTERED_TRANSACTIONS,
+      await userWithTransactions(0),
+      { filter: { search: "a".repeat(101) } },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+});
+
 describe("createTransaction", () => {
   const input = {
     description: "Lunch",

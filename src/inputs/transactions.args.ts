@@ -1,5 +1,6 @@
-import { Max, Min } from "class-validator";
+import { IsOptional, Max, Min, ValidateNested } from "class-validator";
 import { ArgsType, Field, Int } from "type-graphql";
+import { TransactionFilterInput } from "./transaction-filter.input.js";
 
 export const DEFAULT_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
@@ -16,4 +17,9 @@ export class TransactionsArgs {
     message: `pageSize must be at most ${MAX_PAGE_SIZE}`,
   })
   pageSize!: number;
+
+  @Field(() => TransactionFilterInput, { nullable: true })
+  @IsOptional()
+  @ValidateNested()
+  filter?: TransactionFilterInput | null;
 }

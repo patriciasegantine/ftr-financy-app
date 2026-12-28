@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CategoryColor, CategoryIcon } from "../../enums/category.enums.js";
 import { TransactionType } from "../../enums/transaction.enums.js";
+import type { TransactionFilterInput } from "../../inputs/transaction-filter.input.js";
 import { prisma } from "../../lib/prisma.js";
 import { resetDatabase } from "../../test/reset-database.js";
 import { TransactionService } from "./transaction.service.js";
@@ -151,6 +152,133 @@ describe("list", () => {
 
     expect(result.items).toEqual([]);
     expect(result.total).toBe(1);
+  });
+});
+
+describe("list with a filter", () => {
+  async function add(
+    description: string,
+    type: TransactionType,
+    date: string,
+    categoryId = anaCategoryId,
+  ) {
+    await prisma.transaction.create({
+      data: {
+        description,
+        amountInCents: 1000,
+        type,
+        date: new Date(date),
+        userId: anaId,
+        categoryId,
+      },
+    });
+  }
+
+  async function descriptions(filter: TransactionFilterInput) {
+    const { items } = await transactionService.list(anaId, {
+      page: 1,
+      pageSize: 10,
+      filter,
+    });
+    return items.map((item) => item.description);
+  }
+
+  it("finds part of the description, ignoring upper and lower case", async () => {
+    await add("Lunch at work", TransactionType.EXPENSE, "2025-11-01");
+    await add("Salary", TransactionType.INCOME, "2025-11-02");
+
+    expect(await descriptions({ search: "  LUNCH " })).toEqual([
+      "Lunch at work",
+    ]);
+  });
+
+  it("ignores a blank search", async () => {
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+
+    expect(await descriptions({ search: "   " })).toEqual(["Lunch"]);
+  });
+
+  it("keeps only the given type", async () => {
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+    await add("Salary", TransactionType.INCOME, "2025-11-02");
+
+    expect(await descriptions({ type: TransactionType.INCOME })).toEqual([
+      "Salary",
+    ]);
+  });
+
+  it("keeps only the given category", async () => {
+    const travel = await prisma.category.create({
+      data: {
+        title: "Travel",
+        titleKey: "travel",
+        icon: CategoryIcon.BAGGAGE_CLAIM,
+        color: CategoryColor.BLUE,
+        userId: anaId,
+      },
+    });
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+    await add("Train", TransactionType.EXPENSE, "2025-11-02", travel.id);
+
+    expect(await descriptions({ categoryId: travel.id })).toEqual(["Train"]);
+  });
+
+  it("keeps the whole month, from the first to the last day", async () => {
+    await add("October", TransactionType.EXPENSE, "2025-10-31");
+    await add("First day", TransactionType.EXPENSE, "2025-11-01");
+    await add("Last day", TransactionType.EXPENSE, "2025-11-30");
+    await add("December", TransactionType.EXPENSE, "2025-12-01");
+
+    expect(await descriptions({ month: "2025-11" })).toEqual([
+      "Last day",
+      "First day",
+    ]);
+  });
+
+  it("combines the filters", async () => {
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+    await add("Lunch refund", TransactionType.INCOME, "2025-11-02");
+    await add("Lunch", TransactionType.EXPENSE, "2025-10-01");
+
+    expect(
+      await descriptions({
+        search: "lunch",
+        type: TransactionType.EXPENSE,
+        month: "2025-11",
+      }),
+    ).toEqual(["Lunch"]);
+  });
+
+  it("counts only the matching transactions in the total", async () => {
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+    await add("Salary", TransactionType.INCOME, "2025-11-02");
+
+    const { total } = await transactionService.list(anaId, {
+      page: 1,
+      pageSize: 10,
+      filter: { type: TransactionType.EXPENSE },
+    });
+
+    expect(total).toBe(1);
+  });
+
+  it("finds nothing with another user's category", async () => {
+    await createTransaction(beaId, beaCategoryId, "Taxi", "2025-11-01");
+
+    expect(await descriptions({ categoryId: beaCategoryId })).toEqual([]);
+  });
+
+  it("treats null fields as no filter", async () => {
+    await add("Lunch", TransactionType.EXPENSE, "2025-11-01");
+
+    expect(
+      await descriptions({
+        search: null,
+        type: null,
+        categoryId: null,
+        month: null,
+      }),
+    ).toEqual(["Lunch"]);
   });
 });
 
