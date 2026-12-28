@@ -30,7 +30,7 @@ export function TransactionsPagination({
         <span className="font-medium">{total}</span> results
       </p>
 
-      <nav aria-label="Pagination" className="flex gap-2">
+      <nav aria-label="Pagination" className="flex items-center gap-2">
         <PaginationButton
           aria-label="Previous page"
           disabled={page <= 1}
@@ -38,12 +38,16 @@ export function TransactionsPagination({
         >
           <ChevronLeft />
         </PaginationButton>
+        <span className="px-2 text-sm text-gray-700 sm:hidden">
+          Page <span className="font-medium">{page}</span> of{" "}
+          <span className="font-medium">{pageCount}</span>
+        </span>
         {pageNumbers(page, pageCount).map((item, index) =>
           item === "gap" ? (
             <span
               key={`gap-${index}`}
               aria-hidden="true"
-              className="inline-flex size-8 items-center justify-center text-sm text-gray-500"
+              className="inline-flex size-8 items-center justify-center text-sm text-gray-500 max-sm:hidden"
             >
               …
             </span>
@@ -53,6 +57,7 @@ export function TransactionsPagination({
               isActive={item === page}
               aria-label={`Page ${item}`}
               onClick={() => onPageChange(item)}
+              className="max-sm:hidden"
             >
               {item}
             </PaginationButton>
