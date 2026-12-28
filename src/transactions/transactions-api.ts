@@ -10,7 +10,7 @@ export interface TransactionPage {
   pageSize: number;
 }
 
-const TRANSACTION_FIELDS = gql`
+export const TRANSACTION_FIELDS = gql`
   fragment TransactionFields on Transaction {
     id
     description

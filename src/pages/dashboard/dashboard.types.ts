@@ -1,6 +1,12 @@
 import type { CategoryColor } from "../../categories/category.types";
 import type { Transaction } from "../../transactions/transaction.types";
 
+export interface TransactionSummary {
+  balanceInCents: number;
+  monthIncomeInCents: number;
+  monthExpensesInCents: number;
+}
+
 export interface CategorySummary {
   id: string;
   title: string;
@@ -10,9 +16,7 @@ export interface CategorySummary {
 }
 
 export interface DashboardData {
-  balanceInCents: number;
-  monthIncomeInCents: number;
-  monthExpensesInCents: number;
-  recentTransactions: Transaction[];
-  categories: CategorySummary[];
+  transactionSummary: TransactionSummary;
+  transactions: { items: Transaction[] };
+  categorySummaries: CategorySummary[];
 }
