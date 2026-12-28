@@ -6,12 +6,13 @@ import { LoadError } from "../../components/load-error/load-error";
 import { PageHeader } from "../../components/page-header/page-header";
 import { Spinner } from "../../components/spinner/spinner";
 import type { Transaction } from "../../transactions/transaction.types";
+import { useTransactionMutations } from "../../transactions/use-transaction-mutations";
 import { useTransactions } from "../../transactions/use-transactions";
 import { TransactionsFilters } from "./filters/transactions-filters";
 import { TransactionsTable } from "./list/transactions-table";
 import { TransactionsPagination } from "./list/transactions-pagination";
-import { TransactionFormDialog } from "./form/transaction-form-dialog";
-import type { TransactionFormValues } from "./form/transaction-form-schema";
+import { TransactionFormDialog } from "../../transactions/form/transaction-form-dialog";
+import type { TransactionFormValues } from "../../transactions/form/transaction-form-schema";
 
 function parsePage(value: string | null) {
   const page = Number(value);
@@ -21,15 +22,9 @@ function parsePage(value: string | null) {
 export function TransactionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const {
-    transactionPage,
-    loading,
-    error,
-    refetch,
-    createTransaction,
-    updateTransaction,
-    deleteTransaction,
-  } = useTransactions(page);
+  const { transactionPage, loading, error, refetch } = useTransactions(page);
+  const { createTransaction, updateTransaction, deleteTransaction } =
+    useTransactionMutations();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   // Kept after closing, so the title does not change during the closing animation.

@@ -1,15 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../../../components/button/button";
-import { DialogFooter } from "../../../components/dialog/dialog";
-import { FormError } from "../../../components/form-error/form-error";
-import { Input } from "../../../components/input/input";
-import { Select } from "../../../components/select/select";
-import { GENERIC_ERROR, isApiError } from "../../../lib/api-error";
-import { useCategories } from "../../../categories/use-categories";
-import { CATEGORY_NOT_FOUND } from "../../../transactions/transactions-api";
-import type { Transaction } from "../../../transactions/transaction.types";
+import { Button } from "../../components/button/button";
+import { DialogFooter } from "../../components/dialog/dialog";
+import { FormError } from "../../components/form-error/form-error";
+import { Input } from "../../components/input/input";
+import { Select } from "../../components/select/select";
+import { GENERIC_ERROR, isApiError } from "../../lib/api-error";
+import { useCategories } from "../../categories/use-categories";
+import { CATEGORY_NOT_FOUND } from "../transactions-api";
+import type { Transaction } from "../transaction.types";
 import {
   fromCents,
   transactionFormSchema,
