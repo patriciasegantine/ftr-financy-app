@@ -1,5 +1,6 @@
 import {
   Arg,
+  Args,
   Authorized,
   Ctx,
   ID,
@@ -8,7 +9,9 @@ import {
   Resolver,
 } from "type-graphql";
 import type { Context } from "../context/context.js";
+import { CategorySummariesArgs } from "../inputs/category-summaries.args.js";
 import { CategoryInput } from "../inputs/category.input.js";
+import { CategorySummaryModel } from "../models/category-summary.model.js";
 import { CategoryModel } from "../models/category.model.js";
 import { CategoryService } from "../services/category/category.service.js";
 
@@ -21,6 +24,14 @@ export class CategoryResolver {
   @Query(() => [CategoryModel])
   categories(@Ctx() { userId }: Context): Promise<CategoryModel[]> {
     return this.categoryService.list(userId!);
+  }
+
+  @Query(() => [CategorySummaryModel])
+  categorySummaries(
+    @Args(() => CategorySummariesArgs) args: CategorySummariesArgs,
+    @Ctx() { userId }: Context,
+  ): Promise<CategorySummaryModel[]> {
+    return this.categoryService.summaries(userId!, args);
   }
 
   @Mutation(() => CategoryModel)

@@ -254,3 +254,91 @@ describe("delete", () => {
     ).not.toBeNull();
   });
 });
+
+describe("summaries", () => {
+  async function add(
+    userId: string,
+    categoryId: string,
+    type: TransactionType,
+    amountInCents: number,
+  ) {
+    await prisma.transaction.create({
+      data: {
+        description: "Any",
+        amountInCents,
+        type,
+        date: new Date(),
+        userId,
+        categoryId,
+      },
+    });
+  }
+
+  it("returns the count and the total of each category, adding income and expenses", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    await add(anaId, foodId, TransactionType.EXPENSE, 2500);
+    await add(anaId, foodId, TransactionType.INCOME, 1000);
+
+    const summaries = await categoryService.summaries(anaId, { limit: 10 });
+
+    expect(summaries).toEqual([
+      {
+        id: foodId,
+        title: "Food",
+        color: CategoryColor.BLUE,
+        transactionCount: 2,
+        totalInCents: 3500,
+      },
+    ]);
+  });
+
+  it("puts the most used categories first, then the highest total", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    const travelId = await createCategory(anaId, "Travel");
+    const billsId = await createCategory(anaId, "Bills");
+    await add(anaId, foodId, TransactionType.EXPENSE, 100);
+    await add(anaId, travelId, TransactionType.EXPENSE, 100);
+    await add(anaId, travelId, TransactionType.EXPENSE, 100);
+    await add(anaId, billsId, TransactionType.EXPENSE, 5000);
+
+    const summaries = await categoryService.summaries(anaId, { limit: 10 });
+
+    expect(summaries.map((summary) => summary.title)).toEqual([
+      "Travel",
+      "Bills",
+      "Food",
+    ]);
+  });
+
+  it("returns at most the limit", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    const travelId = await createCategory(anaId, "Travel");
+    await add(anaId, foodId, TransactionType.EXPENSE, 100);
+    await add(anaId, travelId, TransactionType.EXPENSE, 100);
+
+    const summaries = await categoryService.summaries(anaId, { limit: 1 });
+
+    expect(summaries).toHaveLength(1);
+  });
+
+  it("leaves out categories without transactions", async () => {
+    await createCategory(anaId, "Food");
+
+    const summaries = await categoryService.summaries(anaId, { limit: 10 });
+
+    expect(summaries).toEqual([]);
+  });
+
+  it("counts only the user's own transactions", async () => {
+    const foodId = await createCategory(anaId, "Food");
+    const beaFoodId = await createCategory(beaId, "Food");
+    await add(anaId, foodId, TransactionType.EXPENSE, 100);
+    await add(beaId, beaFoodId, TransactionType.EXPENSE, 900);
+
+    const summaries = await categoryService.summaries(anaId, { limit: 10 });
+
+    expect(summaries).toEqual([
+      expect.objectContaining({ id: foodId, totalInCents: 100 }),
+    ]);
+  });
+});

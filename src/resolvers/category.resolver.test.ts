@@ -204,3 +204,61 @@ describe("deleteCategory", () => {
     expect(result.data?.deleteCategory).toBe(true);
   });
 });
+
+const CATEGORY_SUMMARIES = `
+  query CategorySummaries($limit: Int) {
+    categorySummaries(limit: $limit) { id title color transactionCount totalInCents }
+  }
+`;
+
+describe("categorySummaries", () => {
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(CATEGORY_SUMMARIES, { userId: null });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns the user's categories with their count and total", async () => {
+    const context = await loggedInUser();
+    const category = await prisma.category.create({
+      data: {
+        title: "Food",
+        titleKey: "food",
+        icon: CategoryIcon.UTENSILS,
+        color: CategoryColor.BLUE,
+        userId: context.userId!,
+      },
+    });
+    await prisma.transaction.create({
+      data: {
+        description: "Lunch",
+        amountInCents: 2500,
+        type: "EXPENSE",
+        date: new Date(),
+        userId: context.userId!,
+        categoryId: category.id,
+      },
+    });
+
+    const result = await run(CATEGORY_SUMMARIES, context);
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.categorySummaries).toEqual([
+      {
+        id: category.id,
+        title: "Food",
+        color: "BLUE",
+        transactionCount: 1,
+        totalInCents: 2500,
+      },
+    ]);
+  });
+
+  it.each([0, 51])("rejects a limit of %i", async (limit) => {
+    const result = await run(CATEGORY_SUMMARIES, await loggedInUser(), {
+      limit,
+    });
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+});
