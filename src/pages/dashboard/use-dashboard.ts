@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { DASHBOARD } from "./dashboard-api";
-import { toYearMonth } from "./year-month";
+import { toYearMonth } from "../../lib/year-month/year-month";
 
 export function useDashboard() {
   const [month] = useState(() => toYearMonth(new Date()));
