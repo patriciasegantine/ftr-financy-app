@@ -1,12 +1,17 @@
 import { Plus } from "lucide-react";
+import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import { ConfirmDialog } from "../../components/confirm-dialog/confirm-dialog";
 import { LoadError } from "../../components/load-error/load-error";
 import { PageHeader } from "../../components/page-header/page-header";
 import { Spinner } from "../../components/spinner/spinner";
+import type { Transaction } from "../../transactions/transaction.types";
 import { useTransactions } from "../../transactions/use-transactions";
 import { TransactionsFilters } from "./filters/transactions-filters";
 import { TransactionsTable } from "./list/transactions-table";
 import { TransactionsPagination } from "./list/transactions-pagination";
+import { TransactionFormDialog } from "./form/transaction-form-dialog";
+import type { TransactionFormValues } from "./form/transaction-form-schema";
 
 function parsePage(value: string | null) {
   const page = Number(value);
@@ -16,13 +21,53 @@ function parsePage(value: string | null) {
 export function TransactionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const { transactionPage, loading, error, refetch } = useTransactions(page);
+  const {
+    transactionPage,
+    loading,
+    error,
+    refetch,
+    createTransaction,
+    updateTransaction,
+    deleteTransaction,
+  } = useTransactions(page);
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  // Kept after closing, so the title does not change during the closing animation.
+  const [editing, setEditing] = useState<Transaction>();
+
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Transaction>();
 
   const newTransaction = {
     label: "New transaction",
     icon: <Plus />,
-    disabled: true,
+    onClick: () => openForm(),
   };
+
+  function openForm(transaction?: Transaction) {
+    setEditing(transaction);
+    setIsFormOpen(true);
+  }
+
+  async function saveTransaction({ amount, ...values }: TransactionFormValues) {
+    const input = { ...values, amountInCents: amount };
+    if (editing) {
+      await updateTransaction(editing.id, input);
+    } else {
+      await createTransaction(input);
+    }
+    setIsFormOpen(false);
+  }
+
+  function openDelete(transaction: Transaction) {
+    setDeleting(transaction);
+    setIsDeleteOpen(true);
+  }
+
+  async function confirmDelete(transaction: Transaction) {
+    await deleteTransaction(transaction.id);
+    setIsDeleteOpen(false);
+  }
 
   function changePage(nextPage: number) {
     setSearchParams(nextPage === 1 ? {} : { page: String(nextPage) });
@@ -61,7 +106,7 @@ export function TransactionsPage() {
             <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">
               <p className="font-semibold text-gray-800">No transactions yet</p>
               <p className="mt-1 text-sm text-gray-600">
-                Your income and expenses will appear here.
+                Create your first transaction to track your income and expenses.
               </p>
             </div>
           ) : (
@@ -76,11 +121,29 @@ export function TransactionsPage() {
                     onPageChange={changePage}
                   />
                 }
+                onEdit={openForm}
+                onDelete={openDelete}
               />
             </div>
           )}
         </div>
       </div>
+
+      <TransactionFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        transaction={editing}
+        onSave={saveTransaction}
+      />
+
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title="Delete transaction?"
+        description={`“${deleting?.description}” will be deleted. This can't be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => deleting && confirmDelete(deleting)}
+      />
     </>
   );
 }
