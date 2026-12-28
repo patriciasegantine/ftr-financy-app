@@ -1,20 +1,82 @@
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/button/button";
 import { Input } from "../../../components/input/input";
 import type { PageAction } from "../../../components/page-header/page-header";
+import { Select } from "../../../components/select/select";
+import { useCategories } from "../../../categories/use-categories";
+import {
+  formatYearMonth,
+  lastMonths,
+} from "../../../lib/year-month/year-month";
+import type {
+  TransactionFilter,
+  TransactionKind,
+} from "../../../transactions/transaction.types";
 import { useIsStuck } from "./use-is-stuck";
 
 const MORE_FILTERS_ID = "more-filters";
+const SEARCH_DELAY_MS = 300;
+// Radix Select has no empty value, so "All" needs its own.
+const ALL = "ALL";
+
+const TYPE_OPTIONS = [
+  { value: ALL, label: "All" },
+  { value: "INCOME", label: "Income" },
+  { value: "EXPENSE", label: "Expense" },
+];
 
 interface TransactionsFiltersProps {
+  filter: TransactionFilter;
+  onFilterChange: (changes: TransactionFilter) => void;
   action?: PageAction;
 }
 
-export function TransactionsFilters({ action }: TransactionsFiltersProps) {
+export function TransactionsFilters({
+  filter,
+  onFilterChange,
+  action,
+}: TransactionsFiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { markerRef, isStuck } = useIsStuck();
-  const chevron = <ChevronDown className="size-4 text-gray-400" />;
+  const { categories } = useCategories();
+  const [months] = useState(() => lastMonths(new Date(), 12));
+
+  const [search, setSearch] = useState(filter.search ?? "");
+  // The search sent last, to tell typing apart from a change in the URL,
+  // such as "Clear filters" or the back button.
+  const [sentSearch, setSentSearch] = useState(filter.search);
+  if (filter.search !== sentSearch) {
+    setSentSearch(filter.search);
+    setSearch(filter.search ?? "");
+  }
+
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+
+  function changeSearch(text: string) {
+    setSearch(text);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      const next = text.trim() || undefined;
+      setSentSearch(next);
+      onFilterChange({ search: next });
+    }, SEARCH_DELAY_MS);
+  }
+
+  const categoryOptions = [
+    { value: ALL, label: "All" },
+    ...(categories ?? []).map(({ id, title }) => ({ value: id, label: title })),
+  ];
+  // A link can point to a month older than the list.
+  const periodOptions = [
+    { value: ALL, label: "All periods" },
+    ...(filter.month && !months.includes(filter.month)
+      ? [filter.month, ...months]
+      : months
+    ).map((month) => ({ value: month, label: formatYearMonth(month) })),
+  ];
+  const fromAll = (value: string) => (value === ALL ? undefined : value);
 
   // Phones and tablets always use the compact bar; desktops switch to it once
   // the bar is stuck, so the list keeps most of the screen.
@@ -48,7 +110,9 @@ export function TransactionsFilters({ action }: TransactionsFiltersProps) {
                 labelClassName={compact("sr-only", "max-lg:sr-only")}
                 placeholder="Search by description"
                 icon={<Search />}
-                disabled
+                type="search"
+                value={search}
+                onChange={(event) => changeSearch(event.target.value)}
               />
               <Button
                 variant="outline"
@@ -78,23 +142,29 @@ export function TransactionsFilters({ action }: TransactionsFiltersProps) {
               id={MORE_FILTERS_ID}
               className={`${isOpen ? "grid gap-3 sm:grid-cols-3" : "hidden"} ${compact("", "lg:contents")}`}
             >
-              <Input
+              <Select
                 label="Type"
-                defaultValue="All"
-                endContent={chevron}
-                disabled
+                options={TYPE_OPTIONS}
+                value={filter.type ?? ALL}
+                onValueChange={(value) =>
+                  onFilterChange({ type: fromAll(value) as TransactionKind })
+                }
               />
-              <Input
+              <Select
                 label="Category"
-                defaultValue="All"
-                endContent={chevron}
-                disabled
+                options={categoryOptions}
+                value={filter.categoryId ?? ALL}
+                onValueChange={(value) =>
+                  onFilterChange({ categoryId: fromAll(value) })
+                }
               />
-              <Input
+              <Select
                 label="Period"
-                defaultValue="November / 2025"
-                endContent={chevron}
-                disabled
+                options={periodOptions}
+                value={filter.month ?? ALL}
+                onValueChange={(value) =>
+                  onFilterChange({ month: fromAll(value) })
+                }
               />
             </div>
           </div>
