@@ -22,11 +22,17 @@ export function RecentTransactions({
       linkText="View all"
       className={className}
     >
-      <ul>
-        {transactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} />
-        ))}
-      </ul>
+      {transactions.length === 0 ? (
+        <p className="border-b border-gray-200 px-6 py-8 text-center text-sm text-gray-600">
+          No transactions yet
+        </p>
+      ) : (
+        <ul>
+          {transactions.map((transaction) => (
+            <TransactionRow key={transaction.id} transaction={transaction} />
+          ))}
+        </ul>
+      )}
 
       <button
         type="button"
