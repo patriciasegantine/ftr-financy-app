@@ -33,6 +33,7 @@ Available now:
 - `signUp` and `login`, which return a token, and `me`, which returns the logged-in user.
 - `categories`, `createCategory`, `updateCategory` and `deleteCategory`, limited to the logged-in user's own categories.
 - `transactions` (paginated, most recent first), `createTransaction`, `updateTransaction` and `deleteTransaction`, limited to the logged-in user's own transactions.
+- `transactionSummary` (balance of every month, plus the income and expenses of one month) and `categorySummaries` (the most used categories, with their transaction count and total), computed in the database.
 
 To identify the user, send the token in the `Authorization: Bearer <token>` header.
 

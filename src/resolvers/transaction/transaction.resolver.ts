@@ -9,9 +9,11 @@ import {
   Resolver,
 } from "type-graphql";
 import type { Context } from "../../context/context.js";
+import { TransactionSummaryArgs } from "../../inputs/transaction-summary.args.js";
 import { TransactionInput } from "../../inputs/transaction.input.js";
 import { TransactionsArgs } from "../../inputs/transactions.args.js";
 import { TransactionPageModel } from "../../models/transaction-page.model.js";
+import { TransactionSummaryModel } from "../../models/transaction-summary.model.js";
 import { TransactionModel } from "../../models/transaction.model.js";
 import { TransactionService } from "../../services/transaction/transaction.service.js";
 
@@ -27,6 +29,14 @@ export class TransactionResolver {
     @Ctx() { userId }: Context,
   ): Promise<TransactionPageModel> {
     return this.transactionService.list(userId!, args);
+  }
+
+  @Query(() => TransactionSummaryModel)
+  transactionSummary(
+    @Args(() => TransactionSummaryArgs) args: TransactionSummaryArgs,
+    @Ctx() { userId }: Context,
+  ): Promise<TransactionSummaryModel> {
+    return this.transactionService.summary(userId!, args);
   }
 
   @Mutation(() => TransactionModel)

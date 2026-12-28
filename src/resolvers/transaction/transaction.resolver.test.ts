@@ -342,3 +342,49 @@ describe("deleteTransaction", () => {
     expect(result.errors?.[0]?.extensions?.code).toBe("NOT_FOUND");
   });
 });
+
+const TRANSACTION_SUMMARY = `
+  query TransactionSummary($month: String!) {
+    transactionSummary(month: $month) {
+      balanceInCents monthIncomeInCents monthExpensesInCents
+    }
+  }
+`;
+
+describe("transactionSummary", () => {
+  it("rejects a request without a logged-in user", async () => {
+    const result = await run(
+      TRANSACTION_SUMMARY,
+      { userId: null },
+      { month: "2025-11" },
+    );
+
+    expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns the summary of the month", async () => {
+    const context = await userWithTransactions(2);
+
+    const result = await run(TRANSACTION_SUMMARY, context, {
+      month: "2025-11",
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.data?.transactionSummary).toEqual({
+      balanceInCents: -17900,
+      monthIncomeInCents: 0,
+      monthExpensesInCents: 17900,
+    });
+  });
+
+  it.each(["2025-13", "2025-00", "2025-1", "11-2025", "2025-11-01"])(
+    "rejects the month %s",
+    async (month) => {
+      const context = await userWithTransactions(0);
+
+      const result = await run(TRANSACTION_SUMMARY, context, { month });
+
+      expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    },
+  );
+});

@@ -1,11 +1,13 @@
 import { GraphQLError } from "graphql";
 import type { Category } from "../../generated/prisma/client.js";
+import type { CategorySummariesArgs } from "../../inputs/category-summaries.args.js";
 import type { CategoryInput } from "../../inputs/category.input.js";
 import { prisma } from "../../lib/prisma.js";
 import {
   isPrismaError,
   PrismaErrorCode,
 } from "../../lib/prisma-errors/prisma-errors.js";
+import type { CategorySummaryModel } from "../../models/category-summary.model.js";
 import type { CategoryModel } from "../../models/category.model.js";
 
 const withTransactionCount = {
@@ -124,5 +126,48 @@ export class CategoryService {
       }
       throw error;
     }
+  }
+
+  /**
+   * The user's most used categories: most transactions first, then the highest total.
+   * Categories without transactions are left out.
+   */
+  async summaries(
+    userId: string,
+    { limit }: CategorySummariesArgs,
+  ): Promise<CategorySummaryModel[]> {
+    const groups = await prisma.transaction.groupBy({
+      by: ["categoryId"],
+      where: { userId },
+      _count: { _all: true },
+      _sum: { amountInCents: true },
+      // The id only breaks full ties, so the order is the same on every call.
+      orderBy: [
+        { _count: { categoryId: "desc" } },
+        { _sum: { amountInCents: "desc" } },
+        { categoryId: "asc" },
+      ],
+      take: limit,
+    });
+
+    const categories = await prisma.category.findMany({
+      where: { userId, id: { in: groups.map((group) => group.categoryId) } },
+      select: { id: true, title: true, color: true },
+    });
+    const categoryById = new Map(
+      categories.map((category) => [category.id, category]),
+    );
+
+    return groups.flatMap((group) => {
+      const category = categoryById.get(group.categoryId);
+      if (!category) return [];
+      return [
+        {
+          ...category,
+          transactionCount: group._count._all,
+          totalInCents: group._sum.amountInCents ?? 0,
+        },
+      ];
+    });
   }
 }

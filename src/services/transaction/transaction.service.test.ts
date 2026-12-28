@@ -316,3 +316,121 @@ describe("delete", () => {
     ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
   });
 });
+
+describe("summary", () => {
+  async function add(
+    userId: string,
+    categoryId: string,
+    type: TransactionType,
+    amountInCents: number,
+    date: string,
+  ) {
+    await prisma.transaction.create({
+      data: {
+        description: "Any",
+        amountInCents,
+        type,
+        date: new Date(date),
+        userId,
+        categoryId,
+      },
+    });
+  }
+
+  it("returns zeros when the user has no transactions", async () => {
+    const summary = await transactionService.summary(anaId, {
+      month: "2025-11",
+    });
+
+    expect(summary).toEqual({
+      balanceInCents: 0,
+      monthIncomeInCents: 0,
+      monthExpensesInCents: 0,
+    });
+  });
+
+  it("returns the balance of every month and the totals of the requested month", async () => {
+    await add(
+      anaId,
+      anaCategoryId,
+      TransactionType.INCOME,
+      100000,
+      "2025-10-15",
+    );
+    await add(
+      anaId,
+      anaCategoryId,
+      TransactionType.INCOME,
+      50000,
+      "2025-11-10",
+    );
+    await add(
+      anaId,
+      anaCategoryId,
+      TransactionType.EXPENSE,
+      2000,
+      "2025-11-12",
+    );
+    await add(
+      anaId,
+      anaCategoryId,
+      TransactionType.EXPENSE,
+      3000,
+      "2025-11-20",
+    );
+
+    const summary = await transactionService.summary(anaId, {
+      month: "2025-11",
+    });
+
+    expect(summary).toEqual({
+      balanceInCents: 100000 + 50000 - 2000 - 3000,
+      monthIncomeInCents: 50000,
+      monthExpensesInCents: 5000,
+    });
+  });
+
+  it("counts the first and last day of the month, and no day outside it", async () => {
+    await add(anaId, anaCategoryId, TransactionType.EXPENSE, 1, "2025-10-31");
+    await add(anaId, anaCategoryId, TransactionType.EXPENSE, 10, "2025-11-01");
+    await add(anaId, anaCategoryId, TransactionType.EXPENSE, 100, "2025-11-30");
+    await add(
+      anaId,
+      anaCategoryId,
+      TransactionType.EXPENSE,
+      1000,
+      "2025-12-01",
+    );
+
+    const summary = await transactionService.summary(anaId, {
+      month: "2025-11",
+    });
+
+    expect(summary.monthExpensesInCents).toBe(110);
+  });
+
+  it("moves to the next year after December", async () => {
+    await add(anaId, anaCategoryId, TransactionType.INCOME, 10, "2025-12-31");
+    await add(anaId, anaCategoryId, TransactionType.INCOME, 100, "2026-01-01");
+
+    const summary = await transactionService.summary(anaId, {
+      month: "2025-12",
+    });
+
+    expect(summary.monthIncomeInCents).toBe(10);
+  });
+
+  it("ignores the transactions of other users", async () => {
+    await add(beaId, beaCategoryId, TransactionType.INCOME, 5000, "2025-11-10");
+
+    const summary = await transactionService.summary(anaId, {
+      month: "2025-11",
+    });
+
+    expect(summary).toEqual({
+      balanceInCents: 0,
+      monthIncomeInCents: 0,
+      monthExpensesInCents: 0,
+    });
+  });
+});
