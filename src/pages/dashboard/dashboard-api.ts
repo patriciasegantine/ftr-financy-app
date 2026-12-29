@@ -10,7 +10,7 @@ export const DASHBOARD: TypedDocumentNode<DashboardData, { month: string }> =
         monthIncomeInCents
         monthExpensesInCents
       }
-      transactions(page: 1, pageSize: 5) {
+      transactions(page: 1, pageSize: 10) {
         items {
           ...TransactionFields
         }
