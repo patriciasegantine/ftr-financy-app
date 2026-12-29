@@ -7,13 +7,14 @@ import {
   MaxLength,
 } from "class-validator";
 import { Field, InputType } from "type-graphql";
+import { NOT_BLANK } from "./not-blank.js";
 
 export const NAME_MAX_LENGTH = 100;
 
 @InputType()
 export class SignUpInput {
   @Field(() => String)
-  @Matches(/\S/, { message: "name must not be blank" })
+  @Matches(NOT_BLANK, { message: "name must not be blank" })
   @MaxLength(NAME_MAX_LENGTH, {
     message: `name must be at most ${NAME_MAX_LENGTH} characters`,
   })
