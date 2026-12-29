@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nameSchema } from "../../auth/name-schema";
 
 // Same rules as the API, which has the final word. The form also lists them
 // while the user types, so both always show the same rules.
@@ -14,7 +15,7 @@ export const passwordRules = [
 const MAX_PASSWORD_BYTES = 72;
 
 export const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Full name is required"),
+  name: nameSchema,
   email: z
     .string()
     .min(1, "Email is required")
@@ -23,7 +24,8 @@ export const signUpSchema = z.object({
     .string()
     .min(1, { error: "Password is required", abort: true })
     .refine(
-      (password) => passwordRules.every(({ pattern }) => pattern.test(password)),
+      (password) =>
+        passwordRules.every(({ pattern }) => pattern.test(password)),
       "Password doesn't meet all the rules",
     )
     .refine(
