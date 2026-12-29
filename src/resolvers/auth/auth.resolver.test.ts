@@ -1,14 +1,6 @@
-import type { ApolloServer } from "@apollo/server";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { Context } from "../../context/context.js";
-import { createServer } from "../../server.js";
+import { beforeEach, describe, expect, it } from "vitest";
 import { resetDatabase } from "../../test/reset-database.js";
-
-let server: ApolloServer<Context>;
-
-beforeAll(async () => {
-  server = await createServer();
-});
+import { runOperation } from "../../test/run-operation.js";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -20,20 +12,12 @@ const SIGN_UP = `
   }
 `;
 
-async function signUp(name: string) {
-  const response = await server.executeOperation(
-    {
-      query: SIGN_UP,
-      variables: {
-        input: { name, email: "ana@mail.com", password: "Financy@2026" },
-      },
-    },
-    { contextValue: { userId: null } },
+function signUp(name: string) {
+  return runOperation(
+    SIGN_UP,
+    { userId: null },
+    { input: { name, email: "ana@mail.com", password: "Financy@2026" } },
   );
-  if (response.body.kind !== "single") {
-    throw new Error("expected a single result");
-  }
-  return response.body.singleResult;
 }
 
 describe("signUp", () => {

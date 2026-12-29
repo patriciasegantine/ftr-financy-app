@@ -1,36 +1,14 @@
-import type { ApolloServer } from "@apollo/server";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Context } from "../../context/context.js";
 import { CategoryColor, CategoryIcon } from "../../enums/category.enums.js";
 import { TransactionType } from "../../enums/transaction.enums.js";
 import { prisma } from "../../lib/prisma.js";
-import { createServer } from "../../server.js";
 import { resetDatabase } from "../../test/reset-database.js";
-
-let server: ApolloServer<Context>;
-
-beforeAll(async () => {
-  server = await createServer();
-});
+import { runOperation } from "../../test/run-operation.js";
 
 beforeEach(async () => {
   await resetDatabase();
 });
-
-async function run(
-  query: string,
-  context: Context,
-  variables?: Record<string, unknown>,
-) {
-  const response = await server.executeOperation(
-    { query, variables },
-    { contextValue: context },
-  );
-  if (response.body.kind !== "single") {
-    throw new Error("expected a single result");
-  }
-  return response.body.singleResult;
-}
 
 async function userWithTransactions(count: number): Promise<Context> {
   const user = await prisma.user.create({
@@ -74,7 +52,7 @@ const TRANSACTIONS = `
 
 describe("transactions", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(TRANSACTIONS, { userId: null });
+    const result = await runOperation(TRANSACTIONS, { userId: null });
 
     expect(result.data).toBeNull();
     expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
@@ -83,7 +61,7 @@ describe("transactions", () => {
   it("returns the fields the list shows, with the date as YYYY-MM-DD", async () => {
     const context = await userWithTransactions(1);
 
-    const result = await run(TRANSACTIONS, context);
+    const result = await runOperation(TRANSACTIONS, context);
 
     expect(result.errors).toBeUndefined();
     expect(result.data?.transactions).toEqual({
@@ -111,7 +89,7 @@ describe("transactions", () => {
   it("returns 10 transactions when no page size is sent", async () => {
     const context = await userWithTransactions(12);
 
-    const result = await run(TRANSACTIONS, context);
+    const result = await runOperation(TRANSACTIONS, context);
 
     const page = result.data?.transactions as {
       items: unknown[];
@@ -128,7 +106,7 @@ describe("transactions", () => {
   ])("rejects page $page with page size $pageSize", async (variables) => {
     const context = await userWithTransactions(0);
 
-    const result = await run(TRANSACTIONS, context, variables);
+    const result = await runOperation(TRANSACTIONS, context, variables);
 
     expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
@@ -167,7 +145,7 @@ describe("transactions with a filter", () => {
   it("returns only the matching transactions", async () => {
     const context = await userWithTransactions(2);
 
-    const result = await run(FILTERED_TRANSACTIONS, context, {
+    const result = await runOperation(FILTERED_TRANSACTIONS, context, {
       filter: { search: "lunch 1", type: "EXPENSE", month: "2025-11" },
     });
 
@@ -181,7 +159,7 @@ describe("transactions with a filter", () => {
   it.each(["2025-13", "2025-1", "11-2025"])(
     "rejects the month %j",
     async (month) => {
-      const result = await run(
+      const result = await runOperation(
         FILTERED_TRANSACTIONS,
         await userWithTransactions(0),
         { filter: { month } },
@@ -192,7 +170,7 @@ describe("transactions with a filter", () => {
   );
 
   it("rejects a search longer than 100 characters", async () => {
-    const result = await run(
+    const result = await runOperation(
       FILTERED_TRANSACTIONS,
       await userWithTransactions(0),
       { filter: { search: "a".repeat(101) } },
@@ -211,7 +189,7 @@ describe("createTransaction", () => {
   };
 
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       CREATE_TRANSACTION,
       { userId: null },
       { input: { ...input, categoryId: "any" } },
@@ -223,7 +201,7 @@ describe("createTransaction", () => {
   it("creates the transaction and returns the date as sent", async () => {
     const { context, categoryId } = await userWithCategory();
 
-    const result = await run(CREATE_TRANSACTION, context, {
+    const result = await runOperation(CREATE_TRANSACTION, context, {
       input: { ...input, categoryId },
     });
 
@@ -246,7 +224,7 @@ describe("createTransaction", () => {
   it("returns CATEGORY_NOT_FOUND for a category the user does not have", async () => {
     const { context } = await userWithCategory();
 
-    const result = await run(CREATE_TRANSACTION, context, {
+    const result = await runOperation(CREATE_TRANSACTION, context, {
       input: { ...input, categoryId: "missing" },
     });
 
@@ -262,7 +240,7 @@ describe("createTransaction", () => {
   ])("rejects $field", async ({ change }) => {
     const { context, categoryId } = await userWithCategory();
 
-    const result = await run(CREATE_TRANSACTION, context, {
+    const result = await runOperation(CREATE_TRANSACTION, context, {
       input: { ...input, categoryId, ...change },
     });
 
@@ -296,7 +274,7 @@ describe("updateTransaction", () => {
   }
 
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       UPDATE_TRANSACTION,
       { userId: null },
       { id: "any", input: { ...input, categoryId: "any" } },
@@ -308,7 +286,7 @@ describe("updateTransaction", () => {
   it("returns the transaction with the new values", async () => {
     const { context, transaction } = await userWithOneTransaction();
 
-    const result = await run(UPDATE_TRANSACTION, context, {
+    const result = await runOperation(UPDATE_TRANSACTION, context, {
       id: transaction.id,
       input: { ...input, categoryId: transaction.categoryId },
     });
@@ -332,7 +310,7 @@ describe("updateTransaction", () => {
   it("returns NOT_FOUND for a transaction the user does not have", async () => {
     const { context, transaction } = await userWithOneTransaction();
 
-    const result = await run(UPDATE_TRANSACTION, context, {
+    const result = await runOperation(UPDATE_TRANSACTION, context, {
       id: "missing",
       input: { ...input, categoryId: transaction.categoryId },
     });
@@ -343,7 +321,7 @@ describe("updateTransaction", () => {
   it("returns CATEGORY_NOT_FOUND for a category the user does not have", async () => {
     const { context, transaction } = await userWithOneTransaction();
 
-    const result = await run(UPDATE_TRANSACTION, context, {
+    const result = await runOperation(UPDATE_TRANSACTION, context, {
       id: transaction.id,
       input: { ...input, categoryId: "missing" },
     });
@@ -360,7 +338,7 @@ const DELETE_TRANSACTION = `
 
 describe("deleteTransaction", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       DELETE_TRANSACTION,
       { userId: null },
       { id: "any" },
@@ -373,7 +351,7 @@ describe("deleteTransaction", () => {
     const context = await userWithTransactions(1);
     const transaction = await prisma.transaction.findFirstOrThrow();
 
-    const result = await run(DELETE_TRANSACTION, context, {
+    const result = await runOperation(DELETE_TRANSACTION, context, {
       id: transaction.id,
     });
 
@@ -385,7 +363,9 @@ describe("deleteTransaction", () => {
   it("returns NOT_FOUND for a transaction the user does not have", async () => {
     const context = await userWithTransactions(0);
 
-    const result = await run(DELETE_TRANSACTION, context, { id: "missing" });
+    const result = await runOperation(DELETE_TRANSACTION, context, {
+      id: "missing",
+    });
 
     expect(result.errors?.[0]?.extensions?.code).toBe("NOT_FOUND");
   });
@@ -401,7 +381,7 @@ const TRANSACTION_SUMMARY = `
 
 describe("transactionSummary", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       TRANSACTION_SUMMARY,
       { userId: null },
       { month: "2025-11" },
@@ -413,7 +393,7 @@ describe("transactionSummary", () => {
   it("returns the summary of the month", async () => {
     const context = await userWithTransactions(2);
 
-    const result = await run(TRANSACTION_SUMMARY, context, {
+    const result = await runOperation(TRANSACTION_SUMMARY, context, {
       month: "2025-11",
     });
 
@@ -430,7 +410,9 @@ describe("transactionSummary", () => {
     async (month) => {
       const context = await userWithTransactions(0);
 
-      const result = await run(TRANSACTION_SUMMARY, context, { month });
+      const result = await runOperation(TRANSACTION_SUMMARY, context, {
+        month,
+      });
 
       expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
     },

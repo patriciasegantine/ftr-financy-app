@@ -1,34 +1,12 @@
-import type { ApolloServer } from "@apollo/server";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Context } from "../../context/context.js";
 import { prisma } from "../../lib/prisma.js";
-import { createServer } from "../../server.js";
 import { resetDatabase } from "../../test/reset-database.js";
-
-let server: ApolloServer<Context>;
-
-beforeAll(async () => {
-  server = await createServer();
-});
+import { runOperation } from "../../test/run-operation.js";
 
 beforeEach(async () => {
   await resetDatabase();
 });
-
-async function run(
-  query: string,
-  context: Context,
-  variables?: Record<string, unknown>,
-) {
-  const response = await server.executeOperation(
-    { query, variables },
-    { contextValue: context },
-  );
-  if (response.body.kind !== "single") {
-    throw new Error("expected a single result");
-  }
-  return response.body.singleResult;
-}
 
 async function loggedInUser(): Promise<Context> {
   const user = await prisma.user.create({
@@ -45,7 +23,7 @@ const UPDATE_PROFILE = `
 
 describe("updateProfile", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       UPDATE_PROFILE,
       { userId: null },
       { input: { name: "Ana" } },
@@ -57,7 +35,7 @@ describe("updateProfile", () => {
   it("returns the user with the new name", async () => {
     const context = await loggedInUser();
 
-    const result = await run(UPDATE_PROFILE, context, {
+    const result = await runOperation(UPDATE_PROFILE, context, {
       input: { name: "Ana Lima" },
     });
 
@@ -70,7 +48,7 @@ describe("updateProfile", () => {
   });
 
   it("does not accept an email", async () => {
-    const result = await run(UPDATE_PROFILE, await loggedInUser(), {
+    const result = await runOperation(UPDATE_PROFILE, await loggedInUser(), {
       input: { name: "Ana", email: "other@mail.com" },
     });
 
@@ -81,7 +59,7 @@ describe("updateProfile", () => {
     ["a blank name", "   "],
     ["a name longer than 100 characters", "a".repeat(101)],
   ])("rejects %s", async (_, name) => {
-    const result = await run(UPDATE_PROFILE, await loggedInUser(), {
+    const result = await runOperation(UPDATE_PROFILE, await loggedInUser(), {
       input: { name },
     });
 

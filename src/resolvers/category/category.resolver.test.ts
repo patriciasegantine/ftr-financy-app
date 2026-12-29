@@ -1,36 +1,13 @@
-import type { ApolloServer } from "@apollo/server";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Context } from "../../context/context.js";
 import { CategoryColor, CategoryIcon } from "../../enums/category.enums.js";
 import { prisma } from "../../lib/prisma.js";
-import { createServer } from "../../server.js";
 import { resetDatabase } from "../../test/reset-database.js";
-
-// Runs the operations through Apollo Server, the same way the API does.
-let server: ApolloServer<Context>;
-
-beforeAll(async () => {
-  server = await createServer();
-});
+import { runOperation } from "../../test/run-operation.js";
 
 beforeEach(async () => {
   await resetDatabase();
 });
-
-async function run(
-  query: string,
-  context: Context,
-  variables?: Record<string, unknown>,
-) {
-  const response = await server.executeOperation(
-    { query, variables },
-    { contextValue: context },
-  );
-  if (response.body.kind !== "single") {
-    throw new Error("expected a single result");
-  }
-  return response.body.singleResult;
-}
 
 async function loggedInUser(): Promise<Context> {
   const user = await prisma.user.create({
@@ -47,7 +24,7 @@ const CATEGORIES = `
 
 describe("categories", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(CATEGORIES, { userId: null });
+    const result = await runOperation(CATEGORIES, { userId: null });
 
     expect(result.data).toBeNull();
     expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
@@ -67,7 +44,7 @@ describe("categories", () => {
       },
     });
 
-    const result = await run(CATEGORIES, { userId: user.id });
+    const result = await runOperation(CATEGORIES, { userId: user.id });
 
     expect(result.errors).toBeUndefined();
     expect(result.data?.categories).toEqual([
@@ -97,13 +74,17 @@ describe("createCategory", () => {
   };
 
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(CREATE_CATEGORY, { userId: null }, { input });
+    const result = await runOperation(
+      CREATE_CATEGORY,
+      { userId: null },
+      { input },
+    );
 
     expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
   });
 
   it("rejects a blank title", async () => {
-    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+    const result = await runOperation(CREATE_CATEGORY, await loggedInUser(), {
       input: { ...input, title: "   " },
     });
 
@@ -111,7 +92,7 @@ describe("createCategory", () => {
   });
 
   it("rejects a title longer than 50 characters", async () => {
-    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+    const result = await runOperation(CREATE_CATEGORY, await loggedInUser(), {
       input: { ...input, title: "a".repeat(51) },
     });
 
@@ -119,7 +100,7 @@ describe("createCategory", () => {
   });
 
   it("rejects a description longer than 200 characters", async () => {
-    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+    const result = await runOperation(CREATE_CATEGORY, await loggedInUser(), {
       input: { ...input, description: "a".repeat(201) },
     });
 
@@ -127,7 +108,7 @@ describe("createCategory", () => {
   });
 
   it("rejects an icon outside the list", async () => {
-    const result = await run(CREATE_CATEGORY, await loggedInUser(), {
+    const result = await runOperation(CREATE_CATEGORY, await loggedInUser(), {
       input: { ...input, icon: "ROCKET" },
     });
 
@@ -150,7 +131,7 @@ describe("updateCategory", () => {
   };
 
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       UPDATE_CATEGORY,
       { userId: null },
       { id: "any-id", input },
@@ -160,7 +141,7 @@ describe("updateCategory", () => {
   });
 
   it("rejects a blank title", async () => {
-    const result = await run(UPDATE_CATEGORY, await loggedInUser(), {
+    const result = await runOperation(UPDATE_CATEGORY, await loggedInUser(), {
       id: "any-id",
       input: { ...input, title: "   " },
     });
@@ -177,7 +158,7 @@ const DELETE_CATEGORY = `
 
 describe("deleteCategory", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(
+    const result = await runOperation(
       DELETE_CATEGORY,
       { userId: null },
       { id: "any-id" },
@@ -198,7 +179,9 @@ describe("deleteCategory", () => {
       },
     });
 
-    const result = await run(DELETE_CATEGORY, context, { id: category.id });
+    const result = await runOperation(DELETE_CATEGORY, context, {
+      id: category.id,
+    });
 
     expect(result.errors).toBeUndefined();
     expect(result.data?.deleteCategory).toBe(true);
@@ -213,7 +196,7 @@ const CATEGORY_SUMMARIES = `
 
 describe("categorySummaries", () => {
   it("rejects a request without a logged-in user", async () => {
-    const result = await run(CATEGORY_SUMMARIES, { userId: null });
+    const result = await runOperation(CATEGORY_SUMMARIES, { userId: null });
 
     expect(result.errors?.[0]?.extensions?.code).toBe("UNAUTHENTICATED");
   });
@@ -240,7 +223,7 @@ describe("categorySummaries", () => {
       },
     });
 
-    const result = await run(CATEGORY_SUMMARIES, context);
+    const result = await runOperation(CATEGORY_SUMMARIES, context);
 
     expect(result.errors).toBeUndefined();
     expect(result.data?.categorySummaries).toEqual([
@@ -255,9 +238,13 @@ describe("categorySummaries", () => {
   });
 
   it.each([0, 51])("rejects a limit of %i", async (limit) => {
-    const result = await run(CATEGORY_SUMMARIES, await loggedInUser(), {
-      limit,
-    });
+    const result = await runOperation(
+      CATEGORY_SUMMARIES,
+      await loggedInUser(),
+      {
+        limit,
+      },
+    );
 
     expect(result.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
