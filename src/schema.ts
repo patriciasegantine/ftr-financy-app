@@ -7,6 +7,7 @@ import { AuthResolver } from "./resolvers/auth.resolver.js";
 import { CategoryResolver } from "./resolvers/category.resolver.js";
 import { HealthResolver } from "./resolvers/health.resolver.js";
 import { TransactionResolver } from "./resolvers/transaction/transaction.resolver.js";
+import { UserResolver } from "./resolvers/user/user.resolver.js";
 
 /** The API's GraphQL schema, shared by the server and the tests. */
 export function createSchema(): Promise<GraphQLSchema> {
@@ -16,6 +17,7 @@ export function createSchema(): Promise<GraphQLSchema> {
       CategoryResolver,
       HealthResolver,
       TransactionResolver,
+      UserResolver,
     ],
     validate: true,
     authChecker,

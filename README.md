@@ -31,6 +31,7 @@ In development.
 Available now:
 
 - `signUp` and `login`, which return a token, and `me`, which returns the logged-in user.
+- `updateProfile`, which changes the logged-in user's name. The email cannot be changed.
 - `categories`, `createCategory`, `updateCategory` and `deleteCategory`, limited to the logged-in user's own categories.
 - `transactions` (paginated, most recent first), `createTransaction`, `updateTransaction` and `deleteTransaction`, limited to the logged-in user's own transactions.
 - `transactions` also takes an optional `filter`: part of the description, type, category and month (`YYYY-MM`), all combined.
