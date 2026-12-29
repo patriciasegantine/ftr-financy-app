@@ -1,9 +1,9 @@
-import { LogOut, Mail, UserRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Avatar } from "../../components/avatar/avatar";
 import { Button } from "../../components/button/button";
-import { Input } from "../../components/input/input";
 import type { User } from "../../auth/current-user";
 import { useSession } from "../../auth/session";
+import { ProfileForm } from "./profile-form";
 
 interface ProfilePageProps {
   user: User;
@@ -30,26 +30,7 @@ export function ProfilePage({ user }: ProfilePageProps) {
       <hr className="border-gray-200" />
 
       <div className="flex flex-col gap-4">
-        <form onSubmit={(event) => event.preventDefault()}>
-          {/* The API cannot update the profile yet, so the form stays disabled. */}
-          <fieldset disabled className="flex flex-col gap-6">
-            <div className="flex flex-col gap-4">
-              <Input
-                label="Full name"
-                icon={<UserRound />}
-                defaultValue={user.name}
-              />
-              <Input
-                label="Email"
-                type="email"
-                icon={<Mail />}
-                defaultValue={user.email}
-                helper="Email cannot be changed"
-              />
-            </div>
-            <Button type="submit">Save changes</Button>
-          </fieldset>
-        </form>
+        <ProfileForm user={user} />
 
         <Button variant="outline" onClick={() => session.end()}>
           <LogOut className="text-danger" />
