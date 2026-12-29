@@ -26,3 +26,11 @@ export interface TransactionInput {
   date: string;
   categoryId: string;
 }
+
+/** Every field is optional, and the ones sent must all match. */
+export interface TransactionFilter {
+  search?: string;
+  type?: TransactionKind;
+  categoryId?: string;
+  month?: string;
+}

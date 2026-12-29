@@ -1,28 +1,38 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import { Button } from "../../components/button/button";
 import { ConfirmDialog } from "../../components/confirm-dialog/confirm-dialog";
 import { LoadError } from "../../components/load-error/load-error";
 import { PageHeader } from "../../components/page-header/page-header";
 import { Spinner } from "../../components/spinner/spinner";
-import type { Transaction } from "../../transactions/transaction.types";
+import type {
+  Transaction,
+  TransactionFilter,
+} from "../../transactions/transaction.types";
 import { useTransactionMutations } from "../../transactions/use-transaction-mutations";
 import { useTransactions } from "../../transactions/use-transactions";
+import {
+  hasFilter,
+  readFilter,
+  readPage,
+  toParams,
+} from "./filters/filter-params";
+import { ActiveFilters } from "./filters/active-filters";
 import { TransactionsFilters } from "./filters/transactions-filters";
 import { TransactionsTable } from "./list/transactions-table";
 import { TransactionsPagination } from "./list/transactions-pagination";
 import { TransactionFormDialog } from "../../transactions/form/transaction-form-dialog";
 import type { TransactionFormValues } from "../../transactions/form/transaction-form-schema";
 
-function parsePage(value: string | null) {
-  const page = Number(value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
-}
-
 export function TransactionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const { transactionPage, loading, error, refetch } = useTransactions(page);
+  const filter = readFilter(searchParams);
+  const page = readPage(searchParams);
+  const { transactionPage, loading, error, refetch } = useTransactions(
+    page,
+    filter,
+  );
   const { createTransaction, updateTransaction, deleteTransaction } =
     useTransactionMutations();
 
@@ -65,7 +75,16 @@ export function TransactionsPage() {
   }
 
   function changePage(nextPage: number) {
-    setSearchParams(nextPage === 1 ? {} : { page: String(nextPage) });
+    setSearchParams(toParams(filter, nextPage));
+  }
+
+  // Read from the current URL, so a search sent after a delay keeps the other
+  // filters. A new filter starts again from page 1.
+  function changeFilter(changes: TransactionFilter) {
+    setSearchParams(
+      (params) => toParams({ ...readFilter(params), ...changes }),
+      { replace: "search" in changes },
+    );
   }
 
   if (transactionPage) {
@@ -73,7 +92,7 @@ export function TransactionsPage() {
       transactionPage.total / transactionPage.pageSize,
     );
     if (pageCount > 0 && page > pageCount) {
-      return <Navigate to={`?page=${pageCount}`} replace />;
+      return <Navigate to={`?${toParams(filter, pageCount)}`} replace />;
     }
   }
 
@@ -86,7 +105,16 @@ export function TransactionsPage() {
       />
 
       <div className="max-lg:mb-12 lg:mt-6">
-        <TransactionsFilters action={newTransaction} />
+        <TransactionsFilters
+          filter={filter}
+          onFilterChange={changeFilter}
+          action={newTransaction}
+        />
+        <ActiveFilters
+          filter={filter}
+          onFilterChange={changeFilter}
+          onClear={() => setSearchParams({})}
+        />
         <div className="mt-4 lg:mt-6">
           {error ? (
             <LoadError
@@ -96,6 +124,20 @@ export function TransactionsPage() {
           ) : !transactionPage ? (
             <div className="flex justify-center py-16">
               <Spinner label="Loading transactions" />
+            </div>
+          ) : transactionPage.total === 0 && hasFilter(filter) ? (
+            <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">
+              <p className="font-semibold text-gray-800">
+                No transactions match these filters
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSearchParams({})}
+                className="mt-4"
+              >
+                Clear filters
+              </Button>
             </div>
           ) : transactionPage.total === 0 ? (
             <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">

@@ -1,5 +1,9 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import type { Transaction, TransactionInput } from "./transaction.types";
+import type {
+  Transaction,
+  TransactionFilter,
+  TransactionInput,
+} from "./transaction.types";
 
 export const CATEGORY_NOT_FOUND = "CATEGORY_NOT_FOUND";
 
@@ -28,10 +32,14 @@ export const TRANSACTION_FIELDS = gql`
 
 export const TRANSACTIONS: TypedDocumentNode<
   { transactions: TransactionPage },
-  { page: number; pageSize: number }
+  { page: number; pageSize: number; filter: TransactionFilter }
 > = gql`
-  query Transactions($page: Int!, $pageSize: Int!) {
-    transactions(page: $page, pageSize: $pageSize) {
+  query Transactions(
+    $page: Int!
+    $pageSize: Int!
+    $filter: TransactionFilterInput
+  ) {
+    transactions(page: $page, pageSize: $pageSize, filter: $filter) {
       items {
         ...TransactionFields
       }
