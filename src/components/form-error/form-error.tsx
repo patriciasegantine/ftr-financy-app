@@ -9,7 +9,7 @@ export function FormError({ message }: FormErrorProps) {
   if (!message) return null
 
   return (
-    <p role="alert" className="flex items-center gap-2 text-sm text-gray-700">
+    <p role="alert" className="flex items-center gap-2 text-sm text-red-base">
       <CircleAlert aria-hidden className="size-4 shrink-0 text-danger" />
       {message}
     </p>

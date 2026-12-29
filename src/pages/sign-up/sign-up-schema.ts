@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailSchema } from "../../auth/email-schema";
 import { nameSchema } from "../../auth/name-schema";
 
 // Same rules as the API, which has the final word. The form also lists them
@@ -16,10 +17,7 @@ const MAX_PASSWORD_BYTES = 72;
 
 export const signUpSchema = z.object({
   name: nameSchema,
-  email: z
-    .string()
-    .min(1, "Email is required")
-    .pipe(z.email("Enter a valid email, like mail@example.com")),
+  email: emailSchema,
   password: z
     .string()
     .min(1, { error: "Password is required", abort: true })

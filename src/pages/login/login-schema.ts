@@ -1,10 +1,8 @@
 import { z } from 'zod'
+import { emailSchema } from '../../auth/email-schema'
 
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'Email is required')
-    .pipe(z.email('Enter a valid email, like mail@example.com')),
+  email: emailSchema,
   // Only checks that it is filled in. The password rules belong to sign-up.
   password: z.string().min(1, 'Password is required'),
   rememberMe: z.boolean(),
