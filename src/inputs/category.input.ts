@@ -1,8 +1,7 @@
 import { Matches, MaxLength } from "class-validator";
 import { Field, InputType } from "type-graphql";
 import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
-
-const NOT_BLANK = /\S/;
+import { NOT_BLANK } from "./not-blank.js";
 
 /** Used to create and to edit: the form always sends every field. */
 @InputType()

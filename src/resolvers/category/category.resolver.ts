@@ -8,12 +8,12 @@ import {
   Query,
   Resolver,
 } from "type-graphql";
-import type { Context } from "../context/context.js";
-import { CategorySummariesArgs } from "../inputs/category-summaries.args.js";
-import { CategoryInput } from "../inputs/category.input.js";
-import { CategorySummaryModel } from "../models/category-summary.model.js";
-import { CategoryModel } from "../models/category.model.js";
-import { CategoryService } from "../services/category/category.service.js";
+import type { Context } from "../../context/context.js";
+import { CategorySummariesArgs } from "../../inputs/category-summaries.args.js";
+import { CategoryInput } from "../../inputs/category.input.js";
+import { CategorySummaryModel } from "../../models/category-summary.model.js";
+import { CategoryModel } from "../../models/category.model.js";
+import { CategoryService } from "../../services/category/category.service.js";
 
 // @Authorized() rejects requests without a user, so userId is always set below.
 @Authorized()
