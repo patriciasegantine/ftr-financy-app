@@ -53,7 +53,7 @@ To identify the user, send the token in the `Authorization: Bearer <token>` head
 
 ## Getting started
 
-You need Node.js 24 or later and npm.
+You need Node.js 26 (see `.nvmrc`) and npm.
 
 1. Install the dependencies:
 
