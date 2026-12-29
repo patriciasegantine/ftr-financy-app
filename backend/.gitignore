@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+src/generated/
+.DS_Store
+
+# Local working notes
+CLAUDE.md
+financy-spec.md
+.claude/

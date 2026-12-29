@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum CategoryColor {
+  GREEN
+  BLUE
+  PURPLE
+  PINK
+  RED
+  ORANGE
+  YELLOW
+}
+
+/// The icons a category can use, named after their lucide icons.
+enum CategoryIcon {
+  BRIEFCASE_BUSINESS
+  CAR_FRONT
+  HEART_PULSE
+  PIGGY_BANK
+  SHOPPING_CART
+  TICKET
+  TOOL_CASE
+  UTENSILS
+  PAW_PRINT
+  HOUSE
+  GIFT
+  DUMBBELL
+  BOOK_OPEN
+  BAGGAGE_CLAIM
+  MAILBOX
+  RECEIPT_TEXT
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  categories   Category[]
+  transactions Transaction[]
+}
+
+model Category {
+  id           String        @id @default(uuid())
+  title        String
+  /// The title trimmed and in lower case, used only to find repeated titles.
+  titleKey     String
+  description  String?
+  icon         CategoryIcon
+  color        CategoryColor
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  // Two users can use the same title; one user cannot repeat it.
+  @@unique([userId, titleKey])
+}
+
+model Transaction {
+  id            String          @id @default(uuid())
+  description   String
+  // Integer cents avoid floating-point rounding. Always positive: type gives the direction.
+  amountInCents Int
+  type          TransactionType
+  date          DateTime
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId    String
+  // Restrict: a category that still has transactions cannot be deleted.
+  category      Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([categoryId])
+}
