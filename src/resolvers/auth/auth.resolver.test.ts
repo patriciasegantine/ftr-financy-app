@@ -1,8 +1,8 @@
 import type { ApolloServer } from "@apollo/server";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { Context } from "../context/context.js";
-import { createServer } from "../server.js";
-import { resetDatabase } from "../test/reset-database.js";
+import type { Context } from "../../context/context.js";
+import { createServer } from "../../server.js";
+import { resetDatabase } from "../../test/reset-database.js";
 
 let server: ApolloServer<Context>;
 

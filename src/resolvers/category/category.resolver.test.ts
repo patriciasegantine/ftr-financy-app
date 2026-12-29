@@ -1,10 +1,10 @@
 import type { ApolloServer } from "@apollo/server";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { Context } from "../context/context.js";
-import { CategoryColor, CategoryIcon } from "../enums/category.enums.js";
-import { prisma } from "../lib/prisma.js";
-import { createServer } from "../server.js";
-import { resetDatabase } from "../test/reset-database.js";
+import type { Context } from "../../context/context.js";
+import { CategoryColor, CategoryIcon } from "../../enums/category.enums.js";
+import { prisma } from "../../lib/prisma.js";
+import { createServer } from "../../server.js";
+import { resetDatabase } from "../../test/reset-database.js";
 
 // Runs the operations through Apollo Server, the same way the API does.
 let server: ApolloServer<Context>;
